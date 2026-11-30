@@ -306,6 +306,12 @@ export type SocialPosts = {
   today: string;
   // Days that have a post, from a week ago to two weeks ahead.
   posts: { day: string; postUrl: string }[];
+  // Daily quests that run on their own days ("share your progress"…), with
+  // the days their verifier sets, which can't be turned off here. Missing
+  // from an API deployed before they could be turned on here.
+  quests?: { id: number; slug: string; title: string; fixedDays: string[] }[];
+  // Days an admin turned one of them on.
+  questDays?: { day: string; questId: number }[];
 };
 
 export const useSocialPosts = () => {
@@ -315,6 +321,37 @@ export const useSocialPosts = () => {
     queryFn: () => apiFetch<SocialPosts>("/admin/social-posts"),
     enabled: Boolean(address),
     retry: retryUnlessNotFound,
+  });
+};
+
+// Turns a quest that runs on its own days on or off for a day.
+export const useSetSocialQuestDay = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      day,
+      questId,
+      on,
+    }: {
+      day: string;
+      questId: number;
+      on: boolean;
+    }) =>
+      apiFetch<{ day: string; questId: number; title: string; on: boolean }>(
+        `/admin/social-quests/${day}`,
+        { method: "PUT", body: JSON.stringify({ questId, on }) },
+      ),
+    onSuccess: (result) => {
+      toast.success(
+        `${result.title} ${result.on ? "on" : "off"} for ${result.day}`,
+      );
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "social-posts"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["quests", "daily"] }),
+      ]);
+    },
   });
 };
 

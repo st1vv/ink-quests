@@ -63,19 +63,54 @@ export class AdminController {
     return this.growthCharts.growth(range as GrowthRange);
   }
 
-  // { today, posts: { day, postUrl }[] }: the posts of the day from a week
-  // ago to two weeks ahead (UTC days).
+  // { today, posts: { day, postUrl }[], quests: { id, slug, title,
+  //   fixedDays }[], questDays: { day, questId }[] }, from a week ago to two
+  // weeks ahead (UTC days): the posts of the day, the daily quests that run
+  // on their own days ("share your progress"…) with the days their verifier
+  // sets (fixedDays, always on), and the days an admin turned them on.
   @Get('social-posts')
   async socialPosts() {
     const now = Date.now();
     const today = utcDay(new Date(now));
+    const from = utcDay(new Date(now - 7 * DAY_MS));
+    const to = utcDay(new Date(now + 14 * DAY_MS));
+    const [posts, quests, questDays] = await Promise.all([
+      this.posts.list(from, to),
+      this.posts.datedQuests(),
+      this.posts.questDays(from, to),
+    ]);
     return {
       today,
-      posts: await this.posts.list(
-        utcDay(new Date(now - 7 * DAY_MS)),
-        utcDay(new Date(now + 14 * DAY_MS)),
-      ),
+      posts,
+      quests: quests.map(({ days, ...quest }) => ({
+        ...quest,
+        fixedDays: days.filter((d) => d >= from && d <= to),
+      })),
+      questDays,
     };
+  }
+
+  // { questId, on }: turns a daily quest that runs on its own days on or off
+  // for a UTC day (YYYY-MM-DD).
+  @Put('social-quests/:day')
+  async setSocialQuestDay(@Param('day') day: string, @Body() body: unknown) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day))) {
+      throw new BadRequestException('Not a day');
+    }
+    const { questId, on } = (body ?? {}) as { questId?: unknown; on?: unknown };
+    if (typeof questId !== 'number' || typeof on !== 'boolean') {
+      throw new BadRequestException(
+        'Expected { questId: number, on: boolean }',
+      );
+    }
+    const quest = (await this.posts.datedQuests()).find(
+      (q) => q.id === questId,
+    );
+    if (!quest) {
+      throw new BadRequestException("This quest doesn't run on its own days");
+    }
+    await this.posts.setQuestDay(day, questId, on);
+    return { day, questId, title: quest.title, on };
   }
 
   // { postUrl }: sets the X post of the day for a UTC day (YYYY-MM-DD); an

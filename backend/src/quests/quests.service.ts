@@ -124,15 +124,17 @@ export class QuestsService {
     }
     // Only the day's rotating set can be claimed, not the whole catalog. The
     // "like & repost" quest is on whenever the day has a post, "share your
-    // progress" on its own days.
+    // progress" on its own days or the days an admin turned it on.
     const postOfTheDay = isPostOfTheDay(quest.verifier);
     const ownDays = questDaysOf(quest.verifier);
+    const today = utcDay(now);
     if (
       quest.kind === 'daily' &&
       !(postOfTheDay
-        ? await this.socialPosts.forDay(utcDay(now))
+        ? await this.socialPosts.forDay(today)
         : ownDays
-          ? ownDays.includes(utcDay(now))
+          ? ownDays.includes(today) ||
+            (await this.socialPosts.questIdsFor(today)).has(quest.id)
           : await this.schedule.isScheduled(quest.id, now))
     ) {
       throw new BadRequestException("This isn't one of today's daily quests");

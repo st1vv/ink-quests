@@ -253,9 +253,15 @@ upserted by slug on every seed. Prizes are handed out by hand from the final sta
 **Like & repost.** The daily quest `daily-x-like-repost` (verifier `{ type: 'x-like-repost' }`)
 isn't in the rotation: it shows, after the rotating quests, on every UTC day that has a post of
 the day (`social_posts`), and that post is its link. Taken on trust like a follow, with the same
-linked-X rule. Admins set the posts on the admin posts page: `GET /admin/social-posts` (a week
-back to two weeks ahead) and `PUT /admin/social-posts/:day` with `{ postUrl }` (an x.com or
-twitter.com post link; empty removes it).
+linked-X rule. Admins set the posts on the admin Social page (`/admin/social`):
+`GET /admin/social-posts` (a week back to two weeks ahead) and `PUT /admin/social-posts/:day`
+with `{ postUrl }` (an x.com or twitter.com post link; empty removes it).
+
+**Quests on their own days.** Daily quests whose verifier lists `days` ("share your progress",
+the daily Telegram join) stay out of the rotation and show on those days, plus any day an admin
+turns them on from the same page (`social_quest_days`): `GET /admin/social-posts` also returns
+`quests` (each with the `fixedDays` its verifier sets) and `questDays`, and
+`PUT /admin/social-quests/:day` with `{ questId, on }` turns one on or off for that UTC day.
 
 ## Referrals
 

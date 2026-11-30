@@ -255,6 +255,21 @@ export const socialPosts = pgTable('social_posts', {
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
+// Days an admin turned on a daily quest that runs on its own days ("share
+// your progress", the daily Telegram join), on the Social admin page. On
+// top of the days its verifier lists.
+export const socialQuestDays = pgTable(
+  'social_quest_days',
+  {
+    day: date({ mode: 'string' }).notNull(),
+    questId: integer()
+      .notNull()
+      .references(() => quests.id),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.questId] })],
+);
+
 // One place's prize on the challenge page.
 export type ChallengePrizeItem = {
   place: number;
