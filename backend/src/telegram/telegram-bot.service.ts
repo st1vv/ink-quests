@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { CatalogService } from '../catalog/catalog.service';
 import { LeaderboardService } from '../leaderboard/leaderboard.service';
+import { WeeklyService } from '../weekly/weekly.service';
 import type { Env } from '../config/env';
 import {
   BOT_COMMANDS,
@@ -14,6 +15,7 @@ import {
   leaderboardMessage,
   linksMessage,
   parseCommand,
+  weeklyMissionsMessage,
 } from './bot-messages';
 import { TelegramApi, type TelegramUpdate } from './telegram.api';
 import { TelegramLinkFailure, TelegramService } from './telegram.service';
@@ -46,6 +48,7 @@ export class TelegramBotService implements OnApplicationBootstrap {
     private readonly telegram: TelegramService,
     private readonly catalog: CatalogService,
     private readonly leaderboard: LeaderboardService,
+    private readonly weekly: WeeklyService,
     config: ConfigService<Env, true>,
   ) {
     this.siteUrl = config.get('FRONTEND_ORIGIN', { infer: true });
@@ -115,6 +118,18 @@ export class TelegramBotService implements OnApplicationBootstrap {
         await this.api.sendMessage(
           chatId,
           dailyQuestsMessage(quests, this.siteUrl, now),
+        );
+        return;
+      }
+      case 'weekly_quests': {
+        const now = new Date();
+        await this.api.sendMessage(
+          chatId,
+          weeklyMissionsMessage(
+            await this.weekly.missions(null, now),
+            this.siteUrl,
+            now,
+          ),
         );
         return;
       }

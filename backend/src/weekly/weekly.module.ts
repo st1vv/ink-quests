@@ -9,5 +9,7 @@ import { WeeklyService } from './weekly.service';
   imports: [AuthModule],
   controllers: [WeeklyController],
   providers: [WeeklyService],
+  // The Telegram bot lists the week's missions.
+  exports: [WeeklyService],
 })
 export class WeeklyModule {}
