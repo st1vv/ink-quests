@@ -287,6 +287,7 @@ const KIND_LABELS: Record<UserActivity["type"], string> = {
   referral: "Referral",
   campaign: "Campaign reward",
   bonus: "Given by hand",
+  weekly: "Weekly mission",
 };
 
 // Check-in days are UTC dates, so they're shown as such.
@@ -359,7 +360,7 @@ const ActivityRow = ({ item }: { item: UserActivity }) => {
         <XpAmount points={total} />
         {item.bonusPoints > 0 && (
           <Badge className="px-2 py-0.5 text-[10px]">
-            +{item.bonusPoints} week bonus
+            +{item.bonusPoints} bonus
           </Badge>
         )}
       </div>

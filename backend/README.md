@@ -159,7 +159,7 @@ bundler can't claim yet.
 ## Progress and levels
 
 `GET /me/progress` (signed in) returns `{ totalXp, level, levelXp, nextLevelXp, streak,
-checkedInToday, week, checkInXp, fullWeekBonusXp }`; `week` is Monday to Sunday of the current UTC
+checkedInToday, week, checkInXp, streakBonusXp, streakBonusEvery, checkInsToBonus }`; `week` is Monday to Sunday of the current UTC
 week, true where the user checked in. `totalXp` sums quest completions, check-ins, referral
 rewards and campaign rewards. `levelXp` / `nextLevelXp` are the total XP at which the current and
 next level start.
@@ -173,9 +173,11 @@ next level start.
   midnight) yesterday; 422 until the payment is on chain. Reading the contract rather than a
   transaction means a paid check-in that never reached us is credited on the next try.
   `GET /me/progress` returns `checkInContract` (null while check-ins are free).
-- **Check-in**: `POST /me/check-in` gives 10 XP, once per UTC day (409 on a repeat). The Sunday
-  check-in that completes a Monday-Sunday week also gives a 10 XP bonus (`bonus_points`). Both
-  values are constants in `src/progress/progress.service.ts`; past check-ins keep what they paid.
+- **Check-in**: `POST /me/check-in` gives 10 XP, once per UTC day (409 on a repeat). Every 3rd
+  day in a row (the 3rd, 6th, 9th… day of the streak) also gives a 10 XP streak bonus
+  (`bonus_points`); `checkInsToBonus` says how many check-ins until the next one. The values are
+  constants in `src/progress/progress.service.ts` and `streak.ts`; past check-ins keep what they
+  paid (before, the bonus was for the Sunday check-in completing a Monday-Sunday week).
 - **Streak**: consecutive UTC days with a check-in; quests don't count toward it. It stays alive
   through today if the last check-in was yesterday.
 
@@ -211,14 +213,15 @@ frontend shows them in its admin pages (`/admin`, `/admin/posts`, `/admin/xp`,
 `/admin/users/:address`), which aren't linked anywhere.
 
 - `GET /admin/stats`: the counts on the stat cards (`users`, `usersWithXp`, `questsCompleted`,
-  `dailyQuestsCompleted`, `socialQuestsCompleted`, `partnerQuestsCompleted`, `checkIns`,
-  `transactions`, `transactionUsers`). Social quests are daily quests tagged `Social` and
+  `dailyQuestsCompleted`, `socialQuestsCompleted`, `partnerQuestsCompleted`,
+  `weeklyMissionsClaimed`, `checkIns`, `transactions`, `transactionUsers`).
+  `weeklyMissionsClaimed` counts claimed weekly missions and isn't part of `questsCompleted`. Social quests are daily quests tagged `Social` and
   count apart from the other daily quests. A partner quest counts once its whole campaign is
   done, so `questsCompleted` is daily + social + finished campaigns; `transactions` counts completions with a
   `tx_hash`.
 - `GET /admin/stats/:view?page=&address=`: the list behind one card, 50 per page, as
   `{ total, page, pageSize, items }`. `view` is one of `users`, `users-with-xp`, `quests`,
-  `daily-quests`, `social-quests`, `partner-quests`, `check-ins`, `transactions`, `transaction-wallets` (see
+  `daily-quests`, `social-quests`, `partner-quests`, `weekly-missions`, `check-ins`, `transactions`, `transaction-wallets` (see
   `STATS_VIEWS` in `statistics.service.ts` for each list's fields). `address` narrows it to one
   wallet.
 - `GET /admin/xp-grants`: the latest 50 XP grants, newest first, as
@@ -237,7 +240,7 @@ A challenge has its own leaderboard. Challenges are set by hand in `CHALLENGES` 
 upserted by slug on every seed. Prizes are handed out by hand from the final standings.
 
 - Score: XP earned between `startsAt` and `endsAt` from daily quests (the "like & repost" quest
-  included), check-ins with their weekly bonus, and each player's first 5 referral rewards
+  included), check-ins with their streak bonus, and each player's first 5 referral rewards
   (`CHALLENGE_REFERRAL_LIMIT`). Partner quests don't count. Total XP and the global leaderboard
   are unaffected; referrals past the limit still pay XP.
 - Who takes part: wallets with a linked X account once X linking is set up (`X_CLIENT_*`),
@@ -252,9 +255,15 @@ upserted by slug on every seed. Prizes are handed out by hand from the final sta
 **Like & repost.** The daily quest `daily-x-like-repost` (verifier `{ type: 'x-like-repost' }`)
 isn't in the rotation: it shows, after the rotating quests, on every UTC day that has a post of
 the day (`social_posts`), and that post is its link. Taken on trust like a follow, with the same
-linked-X rule. Admins set the posts on the admin posts page: `GET /admin/social-posts` (a week
-back to two weeks ahead) and `PUT /admin/social-posts/:day` with `{ postUrl }` (an x.com or
-twitter.com post link; empty removes it).
+linked-X rule. Admins set the posts on the admin Social page (`/admin/social`):
+`GET /admin/social-posts` (a week back to two weeks ahead) and `PUT /admin/social-posts/:day`
+with `{ postUrl }` (an x.com or twitter.com post link; empty removes it).
+
+**Quests on their own days.** Daily quests whose verifier lists `days` ("share your progress",
+the daily Telegram join) stay out of the rotation and show on those days, plus any day an admin
+turns them on from the same page (`social_quest_days`): `GET /admin/social-posts` also returns
+`quests` (each with the `fixedDays` its verifier sets) and `questDays`, and
+`PUT /admin/social-quests/:day` with `{ questId, on }` turns one on or off for that UTC day.
 
 ## Referrals
 

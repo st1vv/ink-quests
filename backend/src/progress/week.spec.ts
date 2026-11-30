@@ -1,4 +1,4 @@
-import { completesWeek, utcWeekDays } from './week';
+import { utcWeekDays } from './week';
 
 const WEEK = [
   '2026-09-28',
@@ -32,38 +32,5 @@ describe('utcWeekDays', () => {
       '2027-01-02',
       '2027-01-03',
     ]);
-  });
-});
-
-describe('completesWeek', () => {
-  const sunday = new Date('2026-10-04T09:00:00Z');
-  const monToSat = new Set(WEEK.slice(0, 6));
-
-  it('is true on Sunday after Monday to Saturday', () => {
-    expect(completesWeek(monToSat, sunday)).toBe(true);
-  });
-
-  it('is false with a missed day', () => {
-    const missed = new Set(monToSat);
-    missed.delete('2026-10-01');
-    expect(completesWeek(missed, sunday)).toBe(false);
-  });
-
-  it('is false on any day but Sunday', () => {
-    expect(completesWeek(monToSat, new Date('2026-10-03T09:00:00Z'))).toBe(
-      false,
-    );
-  });
-
-  it("ignores last week's days", () => {
-    const lastWeek = new Set([
-      '2026-09-21',
-      '2026-09-22',
-      '2026-09-23',
-      '2026-09-24',
-      '2026-09-25',
-      '2026-09-26',
-    ]);
-    expect(completesWeek(lastWeek, sunday)).toBe(false);
   });
 });

@@ -560,6 +560,7 @@ const activityTitle = (item: Activity) => {
       : "Daily check-in";
   }
   if (item.type === "campaign") return `Completed the ${item.title} quest`;
+  if (item.type === "weekly") return `Weekly mission: ${item.title}`;
   if (item.type === "referral" && item.title) {
     return `Friend ${shortAddress(item.title)} completed a quest`;
   }
@@ -599,7 +600,7 @@ const ActivityRow = ({ item }: { item: Activity }) => {
         </span>
         {item.bonusPoints > 0 && (
           <Badge className="px-2 py-0.5 text-[10px]">
-            +{item.bonusPoints} week bonus
+            +{item.bonusPoints} bonus
           </Badge>
         )}
       </div>

@@ -5,6 +5,8 @@ import {
   isInChat,
   parseCommand,
   untilReset,
+  untilWeeklyReset,
+  weeklyMissionsMessage,
 } from './bot-messages';
 
 describe('parseCommand', () => {
@@ -97,5 +99,54 @@ describe('leaderboardMessage', () => {
 
   it('says when the board is empty', () => {
     expect(leaderboardMessage([], url)).toMatch(/^Nobody has XP yet/);
+  });
+});
+
+describe('weeklyMissionsMessage', () => {
+  const resetsAt = '2026-12-07T00:00:00.000Z';
+
+  it('counts down to Monday 00:00 UTC', () => {
+    expect(untilWeeklyReset(resetsAt, new Date('2026-12-03T19:00:00Z'))).toBe(
+      '3d 5h',
+    );
+    expect(untilWeeklyReset(resetsAt, new Date('2026-12-06T18:48:00Z'))).toBe(
+      '5h 12m',
+    );
+    expect(untilWeeklyReset(resetsAt, new Date('2026-12-07T00:00:00Z'))).toBe(
+      '1m',
+    );
+  });
+
+  it('lists the missions with their names and XP', () => {
+    const text = weeklyMissionsMessage(
+      {
+        resetsAt,
+        missions: [
+          {
+            name: 'Onchain Master',
+            title: 'Complete 6 onchain quests',
+            points: 60,
+          },
+          { name: null, title: 'Invite <a> friend', points: 50 },
+        ],
+      },
+      'https://inkquests.xyz',
+      new Date('2026-12-03T19:00:00Z'),
+    );
+    expect(text).toContain(
+      '1. <b>Onchain Master</b>: Complete 6 onchain quests: <b>+60 XP</b>',
+    );
+    expect(text).toContain('2. Invite &lt;a&gt; friend: <b>+50 XP</b>');
+    expect(text).toContain('New missions in 3d 5h (Monday 00:00 UTC)');
+  });
+
+  it('says when there are none', () => {
+    expect(
+      weeklyMissionsMessage(
+        { resetsAt, missions: [] },
+        'https://inkquests.xyz',
+        new Date(),
+      ),
+    ).toMatch(/^No weekly missions right now/);
   });
 });

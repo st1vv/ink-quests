@@ -230,6 +230,17 @@ const PARTNERS: SeedPartner[] = [
     rewardXp: 100,
     tags: ['NFT'],
   },
+  {
+    slug: 'boinkerage',
+    title: 'Boinkerage',
+    description:
+      '1,222 pixel art NFTs on Ink, each with its own onchain vault for tokenized stocks.',
+    // Until this file is added the card shows its gradient fallback.
+    imageUrl: '/campaigns/boinkerage.webp',
+    websiteUrl: 'https://www.boinkverse.ink/',
+    rewardXp: 100,
+    tags: ['NFT'],
+  },
 ];
 
 // Amount quests come in $1 / $5 / $10 variants (or the quest's own
@@ -568,11 +579,23 @@ const QUESTS: SeedQuest[] = [
     kind: 'daily',
     title: 'Hold an AuraNode',
     description:
-      'Hold at least one AuraNode in your wallet to claim this daily reward. No AuraNode yet? Buy or mint one on OpenSea.',
+      'Hold at least one AuraNode in your wallet to claim this daily reward. No AuraNode yet? Buy one on OpenSea.',
     actionUrl: 'https://opensea.io/collection/auranodes/overview',
     points: 50,
     sortOrder: 15,
     verifier: 'hold-auranodes',
+    tags: ['NFT'],
+  },
+  {
+    slug: 'daily-hold-boinkerage',
+    kind: 'daily',
+    title: 'Hold a Boinkerage NFT',
+    description:
+      'Hold at least one Boinkerage NFT in your wallet to claim this daily reward. No Boinkerage yet? Buy one on OpenSea.',
+    actionUrl: 'https://opensea.io/collection/boinkeragenfts',
+    points: 50,
+    sortOrder: 16,
+    verifier: 'hold-boinkerage',
     tags: ['NFT'],
   },
   // Campaigns (partner quests): one-time tasks grouped under a partner,
@@ -1216,7 +1239,7 @@ const QUESTS: SeedQuest[] = [
     partner: 'auranodes',
     title: 'Hold an AuraNode',
     description:
-      'Hold at least one AuraNode in your wallet. No AuraNode yet? Buy or mint one on OpenSea.',
+      'Hold at least one AuraNode in your wallet. No AuraNode yet? Buy one on OpenSea.',
     actionUrl: 'https://opensea.io/collection/auranodes/overview',
     points: 0,
     sortOrder: 1,
@@ -1303,6 +1326,68 @@ const QUESTS: SeedQuest[] = [
     actionUrl: '/',
     points: 0,
     sortOrder: 4,
+    verifier: 'any-daily-quest',
+  },
+  // Boinkerage
+  {
+    slug: 'boinkerage-hold-boinkerage',
+    kind: 'partner',
+    partner: 'boinkerage',
+    title: 'Hold a Boinkerage NFT',
+    description:
+      'Hold at least one Boinkerage NFT in your wallet. No Boinkerage yet? Buy one on OpenSea.',
+    actionUrl: 'https://opensea.io/collection/boinkeragenfts',
+    points: 0,
+    sortOrder: 1,
+    verifier: 'hold-boinkerage',
+  },
+  {
+    // Its own task, so it's done once more here even after the Boink
+    // campaign's; the check is the same.
+    slug: 'boinkerage-follow-boinkverse',
+    kind: 'partner',
+    partner: 'boinkerage',
+    title: 'Follow @boinkverse on X',
+    description:
+      'Follow the Boinkverse on X for news on Boinkerage, Boink Critters and more.',
+    actionUrl: 'https://x.com/intent/follow?screen_name=boinkverse',
+    points: 0,
+    sortOrder: 2,
+    verifier: 'x-follow-boinkverse',
+  },
+  {
+    slug: 'boinkerage-explore-boink-critters',
+    kind: 'partner',
+    partner: 'boinkerage',
+    title: 'Explore Boink Critters',
+    description:
+      'Open Boink Critters, the Boinkverse online pixel game, linked with Boinkerage by the $BV token.',
+    actionUrl: 'https://www.boinkverse.ink/boinkcritters/start',
+    points: 0,
+    sortOrder: 3,
+    verifier: 'visit-boink-critters',
+  },
+  {
+    slug: 'boinkerage-explore-boinkerage',
+    kind: 'partner',
+    partner: 'boinkerage',
+    title: 'Explore Boinkerage',
+    description:
+      'Open Boinkerage and see how each NFT holds tokenized stocks in its own onchain vault (ERC-6551).',
+    actionUrl: 'https://www.boinkverse.ink/boinkerage',
+    points: 0,
+    sortOrder: 4,
+    verifier: 'visit-boinkerage',
+  },
+  {
+    slug: 'boinkerage-complete-daily-quest',
+    kind: 'partner',
+    partner: 'boinkerage',
+    title: 'Complete any daily quest',
+    description: "Finish any of today's daily quests on the home page.",
+    actionUrl: '/',
+    points: 0,
+    sortOrder: 5,
     verifier: 'any-daily-quest',
   },
 ];

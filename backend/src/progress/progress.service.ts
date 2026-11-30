@@ -19,6 +19,7 @@ import {
   checkIns,
   questCompletions,
   referralRewards,
+  weeklyMissionClaims,
   xpGrants,
 } from '../database/schema';
 import { utcDay } from '../quests/period';
@@ -29,13 +30,18 @@ import {
   unixDay,
 } from './check-in-tx';
 import { levelProgress } from './level';
-import { currentStreak } from './streak';
-import { completesWeek, utcWeekDays } from './week';
+import {
+  checkInsToBonus,
+  currentStreak,
+  STREAK_BONUS_EVERY,
+  streakWith,
+} from './streak';
+import { utcWeekDays } from './week';
 import { errorText } from '../common/error-text';
 
 export const CHECK_IN_XP = 10;
-// Extra XP for checking in every day from Monday to Sunday.
-export const FULL_WEEK_BONUS_XP = 10;
+// Extra XP for every STREAK_BONUS_EVERY days in a row: the 3rd, 6th, 9th…
+export const STREAK_BONUS_XP = 10;
 
 // Only this far back is read to compute the streak, so it tops out here.
 const STREAK_LOOKBACK_DAYS = 400;
@@ -100,16 +106,29 @@ export class ProgressService {
       .from(xpGrants)
       .where(eq(xpGrants.userId, userId));
 
-    const totalXp = questXp + checkInXp + referralXp + campaignXp + grantedXp;
+    const [{ weeklyXp }] = await this.db
+      .select({
+        weeklyXp: sql<number>`coalesce(sum(${weeklyMissionClaims.points}), 0)::int`,
+      })
+      .from(weeklyMissionClaims)
+      .where(eq(weeklyMissionClaims.userId, userId));
+
+    const totalXp =
+      questXp + checkInXp + referralXp + campaignXp + grantedXp + weeklyXp;
+    const streak = currentStreak(days, now);
     return {
       totalXp,
       ...levelProgress(totalXp),
-      streak: currentStreak(days, now),
+      streak,
       checkedInToday: checkedIn.has(utcDay(now)),
       // Monday to Sunday of the current UTC week.
       week: utcWeekDays(now).map((d) => checkedIn.has(d)),
       checkInXp: CHECK_IN_XP,
-      fullWeekBonusXp: FULL_WEEK_BONUS_XP,
+      // The streak bonus: its XP, every how many days in a row, and how
+      // many check-ins until the next one (1: the next check-in pays it).
+      streakBonusXp: STREAK_BONUS_XP,
+      streakBonusEvery: STREAK_BONUS_EVERY,
+      checkInsToBonus: checkInsToBonus(streak),
       // Where to pay for a check-in; null while check-ins are free.
       checkInContract: this.contract,
     };
@@ -133,8 +152,9 @@ export class ProgressService {
         ? await this.verifiedTxHash(user, payment.txHash, at)
         : null;
 
-    const checkedIn = new Set(await this.recentCheckInDays(user.id, at));
-    const bonusPoints = completesWeek(checkedIn, at) ? FULL_WEEK_BONUS_XP : 0;
+    // Every STREAK_BONUS_EVERY-th day in a row pays the streak bonus.
+    const streak = streakWith(await this.recentCheckInDays(user.id, at), at);
+    const bonusPoints = streak % STREAK_BONUS_EVERY === 0 ? STREAK_BONUS_XP : 0;
 
     // The unique (user, day) index makes a second check-in a no-op, even
     // when two requests race, so the bonus can't be paid twice either. It

@@ -73,9 +73,12 @@ export class CatalogService {
           .filter((q) => isPostOfTheDay(q.verifier))
           .map((q) => ({ ...q, actionUrl: postUrl }))
       : [];
-    const datedQuests = extras.filter((q) =>
-      questDaysOf(q.verifier)?.includes(day),
-    );
+    // On the days its verifier lists, or an admin turned it on for.
+    const turnedOn = await this.socialPosts.questIdsFor(day);
+    const datedQuests = extras.filter((q) => {
+      const days = questDaysOf(q.verifier);
+      return days !== null && (days.includes(day) || turnedOn.has(q.id));
+    });
 
     return [...rotation, ...postQuests, ...datedQuests].map(
       ({ verifier, ...quest }) => ({

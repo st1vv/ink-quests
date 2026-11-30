@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router";
+import { Navigate, Routes, Route } from "react-router";
 import { Layout } from "@/app/layout/layout";
 import { Home } from "@/app/home/home";
 import { Leaderboard } from "@/app/leaderboard/leaderboard";
@@ -8,7 +8,7 @@ import { Faq } from "@/app/faq/faq";
 import { Profile } from "@/app/profile/profile";
 import { Statistics } from "@/app/admin/statistics";
 import { Growth } from "@/app/admin/growth";
-import { SocialPosts } from "@/app/admin/posts";
+import { SocialAdmin } from "@/app/admin/social";
 import { XpGrants } from "@/app/admin/xp-grants";
 import { AdminUser } from "@/app/admin/user";
 import { NotFound } from "@/app/not-found/not-found";
@@ -25,7 +25,12 @@ export const App = () => {
         <Route path="/profile" element={<Profile />} />
         <Route path="/admin" element={<Statistics />} />
         <Route path="/admin/growth" element={<Growth />} />
-        <Route path="/admin/posts" element={<SocialPosts />} />
+        <Route path="/admin/social" element={<SocialAdmin />} />
+        {/* The page's old address. */}
+        <Route
+          path="/admin/posts"
+          element={<Navigate to="/admin/social" replace />}
+        />
         <Route path="/admin/xp" element={<XpGrants />} />
         <Route path="/admin/users" element={<AdminUser />} />
         <Route path="/admin/users/:address" element={<AdminUser />} />

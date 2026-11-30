@@ -18,8 +18,9 @@ export class ProgressController {
   constructor(private readonly progress: ProgressService) {}
 
   // { totalXp, level, levelXp, nextLevelXp, streak, checkedInToday, week,
-  //   checkInXp, fullWeekBonusXp, checkInContract }; levelXp and
-  // nextLevelXp are the total XP at which the current and next level start.
+  //   checkInXp, streakBonusXp, streakBonusEvery, checkInsToBonus,
+  //   checkInContract }; levelXp and nextLevelXp are the total XP at which
+  //   the current and next level start.
   @Get('progress')
   get(@CurrentUser() user: AuthUser) {
     return this.progress.progress(user.id);

@@ -36,8 +36,12 @@ export type Progress = {
   // Monday to Sunday of the current UTC week: true where checked in.
   week: boolean[];
   checkInXp: number;
-  // Extra XP for checking in every day of a Monday-Sunday week.
-  fullWeekBonusXp: number;
+  // The streak bonus: its XP, paid every `streakBonusEvery` days in a row,
+  // and check-ins until the next one (1: the next check-in pays it).
+  // Missing from an API deployed before the streak bonus.
+  streakBonusXp?: number;
+  streakBonusEvery?: number;
+  checkInsToBonus?: number;
   // Where to pay for a check-in on Ink; null while check-ins are free.
   // Missing from an API deployed before paid check-ins.
   checkInContract?: Address | null;
@@ -234,7 +238,7 @@ export const useCheckIn = () => {
       if (!result) toast.info("Already checked in today");
       else if (result.bonusPoints > 0) {
         toast.success(`Checked in: +${result.points + result.bonusPoints} XP`, {
-          description: `Includes +${result.bonusPoints} XP for a full week of check-ins`,
+          description: `Includes a +${result.bonusPoints} XP streak bonus`,
         });
       } else toast.success(`Checked in: +${result.points} XP`);
 
@@ -245,6 +249,8 @@ export const useCheckIn = () => {
         queryClient.invalidateQueries({ queryKey: ["rank"] }),
         queryClient.invalidateQueries({ queryKey: ["stats"] }),
         queryClient.invalidateQueries({ queryKey: ["activity"] }),
+        // Check-ins count toward the weekly missions.
+        queryClient.invalidateQueries({ queryKey: ["weekly-missions"] }),
       ]);
     },
   });

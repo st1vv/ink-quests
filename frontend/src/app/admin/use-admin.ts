@@ -15,6 +15,9 @@ export type StatsSummary = {
   socialQuestsCompleted: number;
   // Campaigns with every task done; single tasks don't count.
   partnerQuestsCompleted: number;
+  // Claimed weekly missions; not part of questsCompleted. Missing from an
+  // API deployed before weekly missions.
+  weeklyMissionsClaimed?: number;
   checkIns: number;
   // Quest completions proven by an onchain transaction.
   transactions: number;
@@ -30,6 +33,7 @@ export type StatsView =
   | "daily-quests"
   | "social-quests"
   | "partner-quests"
+  | "weekly-missions"
   | "check-ins"
   | "transactions"
   | "transaction-wallets";
@@ -88,8 +92,10 @@ export type StatsCompletion = {
   telegramLinked: boolean;
   // Quest title; the partner's title for a finished partner quest.
   quest: string;
-  // "check-in" only in the transactions list: a paid check-in.
-  kind: "daily" | "social" | "partner" | "check-in";
+  // "check-in" only in the transactions list: a paid check-in; "weekly" only
+  // in the weekly missions list, whose `partner` holds the mission's name
+  // and week.
+  kind: "daily" | "social" | "partner" | "check-in" | "weekly";
   // Campaign title for a partner task.
   partner: string | null;
   points: number;
@@ -300,6 +306,12 @@ export type SocialPosts = {
   today: string;
   // Days that have a post, from a week ago to two weeks ahead.
   posts: { day: string; postUrl: string }[];
+  // Daily quests that run on their own days ("share your progress"…), with
+  // the days their verifier sets, which can't be turned off here. Missing
+  // from an API deployed before they could be turned on here.
+  quests?: { id: number; slug: string; title: string; fixedDays: string[] }[];
+  // Days an admin turned one of them on.
+  questDays?: { day: string; questId: number }[];
 };
 
 export const useSocialPosts = () => {
@@ -309,6 +321,37 @@ export const useSocialPosts = () => {
     queryFn: () => apiFetch<SocialPosts>("/admin/social-posts"),
     enabled: Boolean(address),
     retry: retryUnlessNotFound,
+  });
+};
+
+// Turns a quest that runs on its own days on or off for a day.
+export const useSetSocialQuestDay = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      day,
+      questId,
+      on,
+    }: {
+      day: string;
+      questId: number;
+      on: boolean;
+    }) =>
+      apiFetch<{ day: string; questId: number; title: string; on: boolean }>(
+        `/admin/social-quests/${day}`,
+        { method: "PUT", body: JSON.stringify({ questId, on }) },
+      ),
+    onSuccess: (result) => {
+      toast.success(
+        `${result.title} ${result.on ? "on" : "off"} for ${result.day}`,
+      );
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "social-posts"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["quests", "daily"] }),
+      ]);
+    },
   });
 };
 

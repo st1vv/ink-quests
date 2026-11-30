@@ -148,7 +148,8 @@ export const checkIns = pgTable(
     day: date({ mode: 'string' }).notNull(),
     // Copied at check-in time so changing the reward doesn't rewrite history.
     points: integer().notNull(),
-    // Extra XP for the Sunday check-in that completes a Monday-Sunday week.
+    // Extra XP: the streak bonus on every 3rd day in a row (before, the
+    // bonus for the Sunday check-in that completed a Monday-Sunday week).
     bonusPoints: integer().notNull().default(0),
     // The paid check-in's transaction on the CheckIn contract; null for
     // free check-ins and paid ones credited without it (e.g. after the tab
@@ -255,6 +256,21 @@ export const socialPosts = pgTable('social_posts', {
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
+// Days an admin turned on a daily quest that runs on its own days ("share
+// your progress", the daily Telegram join), on the Social admin page. On
+// top of the days its verifier lists.
+export const socialQuestDays = pgTable(
+  'social_quest_days',
+  {
+    day: date({ mode: 'string' }).notNull(),
+    questId: integer()
+      .notNull()
+      .references(() => quests.id),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.questId] })],
+);
+
 // One place's prize on the challenge page.
 export type ChallengePrizeItem = {
   place: number;
@@ -313,4 +329,44 @@ export const questCompletions = pgTable(
     uniqueIndex().on(t.userId, t.questId, t.period),
     uniqueIndex().on(t.questId, t.proofUrl),
   ],
+);
+
+// The missions of one UTC week (Monday to Sunday), picked from the pool in
+// weekly/missions.ts the first time the week is asked for, then fixed for
+// it: title, target and XP are copied so pool changes don't rewrite it.
+export const weeklyMissions = pgTable(
+  'weekly_missions',
+  {
+    id: serial().primaryKey(),
+    // The week's Monday.
+    week: date({ mode: 'string' }).notNull(),
+    // The pool entry, which says how progress is counted.
+    slug: varchar({ length: 32 }).notNull(),
+    title: text().notNull(),
+    description: text().notNull(),
+    target: integer().notNull(),
+    points: integer().notNull(),
+    // Display order within the week.
+    sortOrder: integer().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.week, t.slug)],
+);
+
+// A user's XP for a completed weekly mission, once per mission.
+export const weeklyMissionClaims = pgTable(
+  'weekly_mission_claims',
+  {
+    id: serial().primaryKey(),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    missionId: integer()
+      .notNull()
+      .references(() => weeklyMissions.id),
+    // Copied at claim time, like every other reward.
+    points: integer().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex().on(t.userId, t.missionId)],
 );
