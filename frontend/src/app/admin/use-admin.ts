@@ -15,6 +15,9 @@ export type StatsSummary = {
   socialQuestsCompleted: number;
   // Campaigns with every task done; single tasks don't count.
   partnerQuestsCompleted: number;
+  // Claimed weekly missions; not part of questsCompleted. Missing from an
+  // API deployed before weekly missions.
+  weeklyMissionsClaimed?: number;
   checkIns: number;
   // Quest completions proven by an onchain transaction.
   transactions: number;
@@ -30,6 +33,7 @@ export type StatsView =
   | "daily-quests"
   | "social-quests"
   | "partner-quests"
+  | "weekly-missions"
   | "check-ins"
   | "transactions"
   | "transaction-wallets";
@@ -88,8 +92,10 @@ export type StatsCompletion = {
   telegramLinked: boolean;
   // Quest title; the partner's title for a finished partner quest.
   quest: string;
-  // "check-in" only in the transactions list: a paid check-in.
-  kind: "daily" | "social" | "partner" | "check-in";
+  // "check-in" only in the transactions list: a paid check-in; "weekly" only
+  // in the weekly missions list, whose `partner` holds the mission's name
+  // and week.
+  kind: "daily" | "social" | "partner" | "check-in" | "weekly";
   // Campaign title for a partner task.
   partner: string | null;
   points: number;

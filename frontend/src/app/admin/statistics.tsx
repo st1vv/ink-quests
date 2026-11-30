@@ -73,6 +73,12 @@ const CARDS: {
     value: (s) => s.partnerQuestsCompleted,
     hint: () => "every task done",
   },
+  {
+    view: "weekly-missions",
+    label: "Weekly missions",
+    value: (s) => s.weeklyMissionsClaimed ?? 0,
+    hint: () => "claimed",
+  },
   { view: "check-ins", label: "Check-ins", value: (s) => s.checkIns },
   {
     view: "transactions",
@@ -287,6 +293,17 @@ const StatsList = (props: ListProps) => {
               onChange={(partner) => props.go({ partner })}
             />
           }
+          grid={COMPLETION_GRID}
+          columns={COMPLETION_COLUMNS}
+        />
+      );
+    case "weekly-missions":
+      return (
+        <StatsTable<StatsCompletion>
+          {...props}
+          title="Weekly missions"
+          description="Weekly missions completed and claimed, newest first."
+          empty="No weekly missions claimed yet."
           grid={COMPLETION_GRID}
           columns={COMPLETION_COLUMNS}
         />
@@ -731,6 +748,7 @@ const KIND_BADGES: Record<
   social: { label: "Social", variant: tagVariant("Social") },
   partner: { label: "Partner", variant: "amber" },
   "check-in": { label: "Check-in", variant: "neutral" },
+  weekly: { label: "Weekly", variant: "pink" },
 };
 
 const COMPLETION_GRID = "md:grid-cols-[150px_130px_1fr_90px_80px_170px]";

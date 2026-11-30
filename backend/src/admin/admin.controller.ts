@@ -45,7 +45,8 @@ export class AdminController {
   ) {}
 
   // { users, usersWithXp, questsCompleted, dailyQuestsCompleted,
-  //   socialQuestsCompleted, partnerQuestsCompleted, checkIns, transactions, transactionUsers }
+  //   socialQuestsCompleted, partnerQuestsCompleted, weeklyMissionsClaimed,
+  //   checkIns, transactions, transactionUsers }
   @Get('stats')
   stats() {
     return this.statistics.stats();

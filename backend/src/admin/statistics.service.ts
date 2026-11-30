@@ -7,6 +7,7 @@ import { users } from '../database/schema';
 import { userXp } from '../leaderboard/leaderboard.service';
 import { ProfileService } from '../profile/profile.service';
 import { levelForXp } from '../progress/level';
+import { missionName } from '../weekly/missions';
 
 export const STATS_PAGE_SIZE = 50;
 
@@ -18,6 +19,7 @@ export const STATS_VIEWS = [
   'daily-quests',
   'social-quests',
   'partner-quests',
+  'weekly-missions',
   'check-ins',
   'transactions',
   'transaction-wallets',
@@ -30,6 +32,7 @@ type StatsRow = {
   daily_quests: number;
   social_quests: number;
   partner_quests: number;
+  weekly_missions: number;
   check_ins: number;
   transactions: number;
   tx_users: number;
@@ -87,6 +90,14 @@ const partnerCompletions = sql`
   join partners p on p.id = cr.partner_id
 `;
 const completionOrder = sql`completed_at desc, id desc`;
+
+// "Nov 30" for a week's Monday (YYYY-MM-DD).
+const formatWeek = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+  });
 
 const toCompletion = (r: ListRow) => ({
   id: r.id,
@@ -220,6 +231,28 @@ const LISTS: Record<StatsView, ListSpec> = {
     toItem: toCompletion,
   },
 
+  // Claimed weekly missions, in the completions' shape: the mission's fun
+  // name and week go where a partner task shows its campaign.
+  'weekly-missions': {
+    query: sql`
+      select
+        'w' || w.id as id, u.address, u.display_name, u.x_username,
+        u.telegram_username,
+        (u.telegram_user_id is not null) as telegram_linked,
+        m.title as quest, 'weekly' as kind, m.slug, m.week::text as week,
+        w.points, null::text as tx_hash, w.created_at as completed_at
+      from weekly_mission_claims w
+      join weekly_missions m on m.id = w.mission_id
+      join users u on u.id = w.user_id
+    `,
+    orderBy: completionOrder,
+    toItem: (r) => {
+      const name = missionName(r.slug as string);
+      const week = `week of ${formatWeek(r.week as string)}`;
+      return { ...toCompletion(r), partner: name ? `${name} · ${week}` : week };
+    },
+  },
+
   'check-ins': {
     query: sql`
       select
@@ -332,6 +365,7 @@ export class StatisticsService {
         (count(*) filter (where q.kind = 'daily' and ${isSocial}))::int
           as social_quests,
         (select count(*)::int from campaign_rewards) as partner_quests,
+        (select count(*)::int from weekly_mission_claims) as weekly_missions,
         (select count(*)::int from check_ins) as check_ins,
         (select count(*)::int from (${onchainActions}) o) as transactions,
         (select count(distinct user_id)::int from (${onchainActions}) o)
@@ -351,6 +385,8 @@ export class StatisticsService {
       dailyQuestsCompleted: s.daily_quests,
       socialQuestsCompleted: s.social_quests,
       partnerQuestsCompleted: s.partner_quests,
+      // Claimed weekly missions; not part of questsCompleted.
+      weeklyMissionsClaimed: s.weekly_missions,
       checkIns: s.check_ins,
       transactions: s.transactions,
       transactionUsers: s.tx_users,
