@@ -25,7 +25,7 @@ type StandingRow = {
 
 // Everything that scores in a challenge, as (user_id, points, at): daily
 // quest completions (the "like & repost" quest included), check-ins with
-// their weekly bonus, and each referrer's first CHALLENGE_REFERRAL_LIMIT
+// their streak bonus, and each referrer's first CHALLENGE_REFERRAL_LIMIT
 // referral rewards, all made between startsAt (inclusive) and endsAt
 // (exclusive). Partner quests don't count.
 const activity = (c: Challenge) => sql`

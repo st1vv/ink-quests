@@ -819,7 +819,7 @@ const CHECK_IN_COLUMNS: Column<StatsCheckIn>[] = [
         <Strong>{xp(c.points + c.bonusPoints)}</Strong>
         {c.bonusPoints > 0 && (
           <p className="text-xs text-white/40">
-            +{formatNumber(c.bonusPoints)} weekly bonus
+            +{formatNumber(c.bonusPoints)} bonus
           </p>
         )}
       </>

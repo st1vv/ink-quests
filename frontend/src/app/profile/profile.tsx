@@ -600,7 +600,7 @@ const ActivityRow = ({ item }: { item: Activity }) => {
         </span>
         {item.bonusPoints > 0 && (
           <Badge className="px-2 py-0.5 text-[10px]">
-            +{item.bonusPoints} week bonus
+            +{item.bonusPoints} bonus
           </Badge>
         )}
       </div>

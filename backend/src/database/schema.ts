@@ -148,7 +148,8 @@ export const checkIns = pgTable(
     day: date({ mode: 'string' }).notNull(),
     // Copied at check-in time so changing the reward doesn't rewrite history.
     points: integer().notNull(),
-    // Extra XP for the Sunday check-in that completes a Monday-Sunday week.
+    // Extra XP: the streak bonus on every 3rd day in a row (before, the
+    // bonus for the Sunday check-in that completed a Monday-Sunday week).
     bonusPoints: integer().notNull().default(0),
     // The paid check-in's transaction on the CheckIn contract; null for
     // free check-ins and paid ones credited without it (e.g. after the tab

@@ -8,13 +8,36 @@ import { FlameIcon } from "@/shared/ui/icons";
 import { formatNumber } from "@/lib/format";
 import { useAuth } from "@/app/auth/use-auth";
 import { useRequireAuth } from "@/app/auth/use-require-auth";
-import { useCheckIn, useProgress } from "@/app/home/use-progress";
+import {
+  useCheckIn,
+  useProgress,
+  type Progress,
+} from "@/app/home/use-progress";
 import { checkInAbi } from "@/lib/check-in-contract";
 import { ShareProgress } from "@/app/home/share-progress";
 
 const PLACEHOLDER = "—";
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const NO_CHECK_INS = WEEKDAYS.map(() => false);
+
+// The line under the week: how far the next streak bonus is, or that
+// today's check-in just paid it.
+const streakBonusHint = (progress: Progress | undefined) => {
+  if (!progress) return "Check in every day to build your streak";
+  const xp = progress.streakBonusXp ?? 10;
+  const every = progress.streakBonusEvery ?? 3;
+  const toGo = progress.checkInsToBonus;
+  if (toGo === undefined) {
+    return `+${xp} XP bonus every ${every} days`;
+  }
+  if (progress.checkedInToday && progress.streak % every === 0) {
+    return `${progress.streak}-day streak! +${xp} XP bonus earned today`;
+  }
+  if (toGo === 1) {
+    return `Check in ${progress.checkedInToday ? "tomorrow" : "today"} for a +${xp} XP streak bonus`;
+  }
+  return `+${xp} XP bonus every ${every} days`;
+};
 
 // Blocks here are compact on purpose: the daily quests card stretches to
 // this card's height, so every extra pixel here is empty space there.
@@ -62,12 +85,8 @@ export const HomeProgress = () => {
           <p className="mt-2 text-xs text-white/40">
             {loading ? (
               <ValueSkeleton className="w-48" />
-            ) : !progress ? (
-              "Check in every day to build your streak"
-            ) : progress.week.every(Boolean) ? (
-              `Full week! +${progress.fullWeekBonusXp} XP bonus earned`
             ) : (
-              `Check in Monday to Sunday for +${progress.fullWeekBonusXp} XP bonus`
+              streakBonusHint(progress)
             )}
           </p>
         </div>

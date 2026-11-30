@@ -40,7 +40,8 @@ export type Activity = {
   title: string | null;
   // Negative only for a bonus that took XP away.
   points: number;
-  // Full-week bonus paid with a Sunday check-in.
+  // A check-in's bonus: the streak bonus every 3rd day in a row (the
+  // full-week bonus on a Sunday, before).
   bonusPoints: number;
   at: string;
   txHash: string | null;

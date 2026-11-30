@@ -159,7 +159,7 @@ bundler can't claim yet.
 ## Progress and levels
 
 `GET /me/progress` (signed in) returns `{ totalXp, level, levelXp, nextLevelXp, streak,
-checkedInToday, week, checkInXp, fullWeekBonusXp }`; `week` is Monday to Sunday of the current UTC
+checkedInToday, week, checkInXp, streakBonusXp, streakBonusEvery, checkInsToBonus }`; `week` is Monday to Sunday of the current UTC
 week, true where the user checked in. `totalXp` sums quest completions, check-ins, referral
 rewards and campaign rewards. `levelXp` / `nextLevelXp` are the total XP at which the current and
 next level start.
@@ -173,9 +173,11 @@ next level start.
   midnight) yesterday; 422 until the payment is on chain. Reading the contract rather than a
   transaction means a paid check-in that never reached us is credited on the next try.
   `GET /me/progress` returns `checkInContract` (null while check-ins are free).
-- **Check-in**: `POST /me/check-in` gives 10 XP, once per UTC day (409 on a repeat). The Sunday
-  check-in that completes a Monday-Sunday week also gives a 10 XP bonus (`bonus_points`). Both
-  values are constants in `src/progress/progress.service.ts`; past check-ins keep what they paid.
+- **Check-in**: `POST /me/check-in` gives 10 XP, once per UTC day (409 on a repeat). Every 3rd
+  day in a row (the 3rd, 6th, 9th… day of the streak) also gives a 10 XP streak bonus
+  (`bonus_points`); `checkInsToBonus` says how many check-ins until the next one. The values are
+  constants in `src/progress/progress.service.ts` and `streak.ts`; past check-ins keep what they
+  paid (before, the bonus was for the Sunday check-in completing a Monday-Sunday week).
 - **Streak**: consecutive UTC days with a check-in; quests don't count toward it. It stays alive
   through today if the last check-in was yesterday.
 
@@ -238,7 +240,7 @@ A challenge has its own leaderboard. Challenges are set by hand in `CHALLENGES` 
 upserted by slug on every seed. Prizes are handed out by hand from the final standings.
 
 - Score: XP earned between `startsAt` and `endsAt` from daily quests (the "like & repost" quest
-  included), check-ins with their weekly bonus, and each player's first 5 referral rewards
+  included), check-ins with their streak bonus, and each player's first 5 referral rewards
   (`CHALLENGE_REFERRAL_LIMIT`). Partner quests don't count. Total XP and the global leaderboard
   are unaffected; referrals past the limit still pay XP.
 - Who takes part: wallets with a linked X account once X linking is set up (`X_CLIENT_*`),

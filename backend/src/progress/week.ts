@@ -14,12 +14,3 @@ export const utcWeekDays = (now: Date) => {
     utcDay(new Date(monday + i * DAY_MS)),
   );
 };
-
-// A check-in on Sunday completes the week when Monday to Saturday are all
-// checked in too. `checkedIn` holds the user's earlier check-in days.
-export const completesWeek = (checkedIn: Set<string>, now: Date) => {
-  const days = utcWeekDays(now);
-  return (
-    days[6] === utcDay(now) && days.slice(0, 6).every((d) => checkedIn.has(d))
-  );
-};
