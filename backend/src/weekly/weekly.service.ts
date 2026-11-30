@@ -10,12 +10,18 @@ import type { Database } from '../database/client';
 import { DB } from '../database/database.module';
 import { weeklyMissionClaims, weeklyMissions } from '../database/schema';
 import { utcWeekDays } from '../progress/week';
-import { pickMissions, type MissionSlug } from './missions';
+import { ONCHAIN_ACTION_VERIFIERS } from '../quests/verifiers';
+import { missionName, pickMissions, type MissionSlug } from './missions';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 type ProgressRow = Record<
-  'check_ins' | 'daily_quests' | 'active_days' | 'referrals' | 'social_quests',
+  | 'check_ins'
+  | 'daily_quests'
+  | 'active_days'
+  | 'referrals'
+  | 'onchain_quests'
+  | 'social_quests',
   number
 >;
 
@@ -48,6 +54,8 @@ export class WeeklyService {
       resetsAt: new Date(Date.parse(week) + 7 * DAY_MS).toISOString(),
       missions: missions.map((m) => ({
         slug: m.slug,
+        // A fun name for the mission, e.g. "Onchain Master".
+        name: missionName(m.slug),
         title: m.title,
         description: m.description,
         target: m.target,
@@ -145,6 +153,14 @@ export class WeeklyService {
         (select count(*)::int from quest_completions c
           join quests q on q.id = c.quest_id
           where c.user_id = ${userId} and q.kind = 'daily'
+            and q.verifier in (${sql.join(
+              ONCHAIN_ACTION_VERIFIERS.map((v) => sql`${v}`),
+              sql`, `,
+            )})
+            and ${inWeek(sql`c.period`)}) as onchain_quests,
+        (select count(*)::int from quest_completions c
+          join quests q on q.id = c.quest_id
+          where c.user_id = ${userId} and q.kind = 'daily'
             and 'Social' = any(q.tags)
             and ${inWeek(sql`c.period`)}) as social_quests,
         (select count(*)::int from (
@@ -167,6 +183,7 @@ export class WeeklyService {
       'daily-quests': r.daily_quests,
       'active-days': r.active_days,
       referrals: r.referrals,
+      'onchain-quests': r.onchain_quests,
       'social-quests': r.social_quests,
     };
   }

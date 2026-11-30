@@ -8,6 +8,9 @@ import { toast } from "@/lib/notify";
 // Monday to Sunday; capped at the target.
 export type WeeklyMission = {
   slug: string;
+  // A fun name, e.g. "Onchain Master"; null (or missing from an older API)
+  // shows none.
+  name?: string | null;
   title: string;
   description: string;
   target: number;

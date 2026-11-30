@@ -1,4 +1,5 @@
 import { MISSION_POOL, MISSIONS_PER_WEEK, pickMissions } from './missions';
+import { ONCHAIN_ACTION_VERIFIERS } from '../quests/verifiers';
 
 describe('pickMissions', () => {
   it('picks the same missions for the same week', () => {
@@ -47,5 +48,43 @@ describe('pickMissions', () => {
     const referrals = MISSION_POOL.find((e) => e.slug === 'referrals')!;
     expect(referrals.title(1)).toBe('Invite a friend');
     expect(referrals.title(3)).toBe('Invite 3 friends');
+  });
+});
+
+describe('onchain quests mission', () => {
+  // Every daily quest verifier in seed.ts, by whether it's an onchain action.
+  const onchain = [
+    'ink-gm',
+    'ink-gm-to-inkquests',
+    'inkyswap-swap',
+    'velodrome-swap',
+    'cow-swap',
+    'cow-buy-wspyx',
+    'tydro-supply-weth',
+    'tydro-supply-usdt',
+    'relay-bridge-to-ink',
+    'nado-perp-trade',
+    'buy-krakmask',
+    'buy-anita',
+    'buy-beast',
+  ];
+  const notOnchain = [
+    'x-like-repost',
+    'x-share-progress',
+    'telegram-join-daily',
+    'hold-rekt-ink',
+    'hold-ink-bunnies',
+    'hold-auranodes',
+    'hold-beast-5k',
+  ];
+
+  it('counts swaps, buys, lending, bridging, futures and GM', () => {
+    for (const v of onchain) expect(ONCHAIN_ACTION_VERIFIERS).toContain(v);
+  });
+
+  it('leaves out holding checks and social quests', () => {
+    for (const v of notOnchain) {
+      expect(ONCHAIN_ACTION_VERIFIERS).not.toContain(v);
+    }
   });
 });

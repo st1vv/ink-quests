@@ -876,6 +876,21 @@ export const isOffchain = (specs: VerifierSpec[]) =>
       s.type === 'telegram-member',
   );
 
+// Checks that only read what the wallet holds right now, with no action of
+// the user's behind them.
+const HOLDING_TYPES = new Set(['nft-holder', 'token-holder', 'referrer']);
+
+// Quests done by an onchain action of the user's own: a swap, buy, supply,
+// bridge, futures trade or contract call. Not holding checks, nor anything
+// offchain. Counted by check type, as CoW and Nado completions have no
+// transaction hash of the user's own.
+export const isOnchainAction = (specs: VerifierSpec[]) =>
+  !isOffchain(specs) && specs.every((s) => !HOLDING_TYPES.has(s.type));
+
+export const ONCHAIN_ACTION_VERIFIERS = Object.keys(VERIFIERS).filter((key) =>
+  isOnchainAction(VERIFIERS[key]),
+);
+
 // The daily "like & repost the post of the day" quest, which lives outside
 // the rotation.
 export const isPostOfTheDay = (verifier: string | null) =>

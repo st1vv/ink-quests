@@ -10,8 +10,8 @@ import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { AuthUser } from '../auth/auth.service';
 import { WeeklyService } from './weekly.service';
 
-// { week, resetsAt, missions: { slug, title, description, target, points,
-//   progress, claimed }[] }
+// { week, resetsAt, missions: { slug, name, title, description, target,
+//   points, progress, claimed }[] }
 @Controller()
 export class WeeklyController {
   constructor(private readonly weekly: WeeklyService) {}

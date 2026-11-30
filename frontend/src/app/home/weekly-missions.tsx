@@ -175,6 +175,15 @@ const MissionRow = ({
         </span>
 
         <div className="min-w-0 flex-1">
+          {mission.name && (
+            <p
+              className={`mb-0.5 text-xs font-semibold tracking-wide uppercase ${
+                mission.claimed ? "text-emerald-300/80" : "text-ink-light"
+              }`}
+            >
+              {mission.name}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="text-base font-semibold text-white md:text-lg">
               {mission.title}
