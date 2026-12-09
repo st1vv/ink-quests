@@ -13,6 +13,7 @@ import {
   findMatchingTx,
   findTokenBuy,
   isOffchain,
+  isOnchainAction,
   matchingRelayBridge,
   minUsdOf,
   taskTypeOf,
@@ -392,6 +393,54 @@ describe('buy-anita', () => {
     expect(taskTypeOf('buy-anita')).toBe('onchain');
     expect(isOffchain(VERIFIERS['buy-anita'])).toBe(false);
     expect(minUsdOf(VERIFIERS['buy-anita'])).toBe(1);
+  });
+
+  describe('through a router (The Deep)', () => {
+    const [deep] = VERIFIERS['deep-buy-wnvdax'];
+    if (deep.type !== 'token-buy') throw new Error('unexpected spec type');
+    const viaSpec = { ...deep, token: ANITA as Address };
+    // No explorer price, as for the wrapped xStocks: only what was paid.
+    const findVia = (
+      transfers: ExplorerTokenTransfer[],
+      paid: Record<string, number>,
+      viaRouter: Record<string, boolean>,
+    ) =>
+      findTokenBuy(
+        viaSpec,
+        transfers,
+        0,
+        isContract,
+        (hash) => Promise.resolve(paid[hash] ?? 0),
+        (hash) => Promise.resolve(viaRouter[hash] ?? false),
+      );
+
+    it('accepts a buy sent to the router, valued by what was paid', async () => {
+      expect(
+        await findVia([transfer(1n)], { '0xbuy': 1.98 }, { '0xbuy': true }),
+      ).toBe('0xbuy');
+    });
+
+    it('rejects a buy through another contract', async () => {
+      expect(
+        await findVia([transfer(1n)], { '0xbuy': 5 }, { '0xbuy': false }),
+      ).toBeNull();
+    });
+
+    it('rejects less than $0.95 paid', async () => {
+      expect(
+        await findVia([transfer(1n)], { '0xbuy': 0.5 }, { '0xbuy': true }),
+      ).toBeNull();
+    });
+
+    it('has one onchain $1 quest per stock', () => {
+      for (const symbol of ['wtslax', 'wnvdax', 'waaplx', 'wantx']) {
+        const specs = VERIFIERS[`deep-buy-${symbol}`];
+        expect(specs).toHaveLength(1);
+        expect(taskTypeOf(`deep-buy-${symbol}`)).toBe('onchain');
+        expect(isOnchainAction(specs)).toBe(true);
+        expect(minUsdOf(specs)).toBe(1);
+      }
+    });
   });
 });
 

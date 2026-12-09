@@ -422,6 +422,27 @@ const QUESTS: SeedQuest[] = [
       tags: ['DEX', 'xStocks'],
     }),
   ),
+  // Buy a tokenized stock on The Deep: one group, so at most one of them a
+  // day. Checked through The Deep's router (see the deep-buy-* verifiers).
+  ...[
+    { symbol: 'wTSLAx', name: 'Tesla' },
+    { symbol: 'wNVDAx', name: 'NVIDIA' },
+    { symbol: 'wAAPLx', name: 'Apple' },
+    { symbol: 'wANTx', name: 'Anthropic' },
+  ].map(
+    ({ symbol, name }): SeedQuest => ({
+      slug: `daily-deep-buy-${symbol.toLowerCase()}`,
+      kind: 'daily',
+      title: `Buy $1 of ${symbol} on The Deep`,
+      description: `Swap at least $1 into ${symbol}, the ${name} tokenized stock, on The Deep to complete this daily quest.`,
+      actionUrl: 'https://app.thedeep.ink/swap',
+      points: 30,
+      sortOrder: 6,
+      verifier: `deep-buy-${symbol.toLowerCase()}`,
+      groupKey: 'daily-deep-buy-stock',
+      tags: ['DEX', 'xStocks'],
+    }),
+  ),
   ...tiered({
     slug: 'daily-tydro-supply-weth',
     title: (usd) => `Supply $${usd} of ETH on Tydro`,

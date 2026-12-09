@@ -89,10 +89,17 @@ export type NadoPerpVolumeSpec = {
 // arriving, not the transaction that bought it. A plain send from another
 // wallet doesn't count; adding liquidity's refund does, which is fine at
 // these amounts.
+//
+// With `via` only a buy through that contract counts: the user sent the
+// buying transaction to it (a DEX's router, e.g. The Deep's), so smart
+// wallets' relayed buys don't. Tokens with no explorer price (the wrapped
+// xStocks) are valued by what the user paid in that transaction: ETH, or
+// USD₮0, USDC or USDG at $1.
 export type TokenBuySpec = {
   type: 'token-buy';
   token: Address;
   minUsd: number;
+  via?: Address;
 };
 
 // A CoW Swap order settled during the quest's window worth at least
@@ -202,6 +209,8 @@ const USDT0: Address = '0x0200C29006150606B650577BBE7B6248F58470c1';
 const MIN_QUEST_USD = 1;
 // Tokenized stock buys (see the cow-buy-* verifiers).
 const MIN_STOCK_USD = 5;
+// The Deep's swap router (AegisRouterV1), see the deep-buy-* verifiers.
+const THE_DEEP_ROUTER: Address = '0xF1D885Bc797825a22Be65a6E2dC7184AdF24CC90';
 
 // gm.ink (formerly gm.inkonchain.com): ERC1967 proxy, implementation
 // GMV2Buyback. Re-check the selectors if the proxy is upgraded.
@@ -346,6 +355,29 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   'nado-perp-trade': [{ type: 'nado-perp-volume', minUsd: MIN_QUEST_USD }],
 
   // Ink community tokens (ERC-20, 18 decimals, priced on the explorer).
+  // Wrapped xStocks bought on The Deep (app.thedeep.ink), through its
+  // AegisRouterV1. No explorer price for them, so a buy is valued by the
+  // ETH (or stablecoins) paid for it.
+  ...Object.fromEntries(
+    (
+      [
+        ['wtslax', '0xc3FdBe3A68EE5dE461D30415a8165cf9Aefe1171'], // Tesla
+        ['wnvdax', '0xa8ddb5Cd96b5222AFe198316E9A57CAA642850D5'], // NVIDIA
+        ['waaplx', '0x943BF64D566c32A2Bcd41AC92FB63C111cC9De8f'], // Apple
+        ['wantx', '0xabec6AeAb037b77c09a2a99264F9C81a35B02649'], // Anthropic
+      ] as const
+    ).map(([symbol, token]): [string, VerifierSpec[]] => [
+      `deep-buy-${symbol}`,
+      [
+        {
+          type: 'token-buy',
+          token,
+          minUsd: MIN_QUEST_USD,
+          via: THE_DEEP_ROUTER,
+        },
+      ],
+    ]),
+  ),
   'buy-krakmask': [
     {
       type: 'token-buy',
@@ -778,12 +810,16 @@ export const findTokenBuy = async (
   usdPrice: number,
   isContract: (address: Address) => Promise<boolean>,
   paidUsd: (hash: Hex) => Promise<number>,
+  // Whether the user sent this transaction to `spec.via`; only asked when
+  // the spec has one.
+  sentVia: (hash: Hex) => Promise<boolean> = () => Promise.resolve(true),
 ) => {
   const token = spec.token.toLowerCase();
   const enough = spec.minUsd * PRICE_TOLERANCE;
   for (const t of transfers) {
     if (t.contractAddress.toLowerCase() !== token) continue;
     if (!(await isContract(t.from as Address))) continue;
+    if (spec.via && !(await sentVia(t.hash))) continue;
     const amount = Number(formatUnits(BigInt(t.value), Number(t.tokenDecimal)));
     if (amount * usdPrice >= enough) return t.hash;
     if ((await paidUsd(t.hash)) >= enough) return t.hash;
