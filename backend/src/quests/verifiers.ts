@@ -446,6 +446,8 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   'visit-nftx-thinkers': [{ type: 'visit' }],
   'visit-boink-critters': [{ type: 'visit' }],
   'visit-boinkerage': [{ type: 'visit' }],
+  'x-follow-anitaoninkcto': [{ type: 'x-follow', handle: 'ANITAONINKCTO' }],
+  'visit-anita-nfts': [{ type: 'visit' }],
   // Boinkerage (BOINKERAGE), 1,222 tokens; the ERC-721 OpenSea's
   // boinkeragenfts page lists.
   'hold-boinkerage': [
@@ -482,6 +484,16 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
     {
       type: 'token-holder',
       token: '0xD95B9A5Fa7C2708fD4FE0E07E59bDE1Ef35b194a', // BEAST
+      decimals: 18,
+      minBalance: 5_000,
+    },
+  ],
+  // ANITA itself, the CA anita.ink lists. 0x716d…453a, also passed around
+  // as ANITA's address, is its Uniswap v2 pool with WETH (an LP token).
+  'hold-anita-5k': [
+    {
+      type: 'token-holder',
+      token: '0x0606FC632ee812bA970af72F8489baAa443C4B98', // ANITA
       decimals: 18,
       minBalance: 5_000,
     },

@@ -130,7 +130,7 @@ const PARTNERS: SeedPartner[] = [
   {
     slug: 'ink-bunnies',
     title: 'Ink Bunnies',
-    description: '2222 Unique Bunnies NFTs on Ink Chain',
+    description: '2,222 Unique Bunnies NFTs on Ink Chain',
     imageUrl: '/campaigns/ink-bunnies.webp',
     websiteUrl: 'https://inkbunnies.xyz/',
     rewardXp: 100,
@@ -235,11 +235,20 @@ const PARTNERS: SeedPartner[] = [
     title: 'Boinkerage',
     description:
       '1,222 pixel art NFTs on Ink, each with its own onchain vault for tokenized stocks.',
-    // Until this file is added the card shows its gradient fallback.
     imageUrl: '/campaigns/boinkerage.webp',
     websiteUrl: 'https://www.boinkverse.ink/',
     rewardXp: 100,
     tags: ['NFT'],
+  },
+  {
+    slug: 'anita',
+    title: 'ANITA',
+    description:
+      'Anita, the mascot of Ink on chain: a community token with its own NFT collection.',
+    imageUrl: '/campaigns/anita.webp',
+    websiteUrl: 'https://anita.ink/',
+    rewardXp: 100,
+    tags: ['Token', 'NFT'],
   },
 ];
 
@@ -1436,6 +1445,52 @@ const QUESTS: SeedQuest[] = [
     actionUrl: '/',
     points: 0,
     sortOrder: 5,
+    verifier: 'any-daily-quest',
+  },
+  // ANITA
+  {
+    slug: 'anita-hold-5k-anita',
+    kind: 'partner',
+    partner: 'anita',
+    title: 'Hold 5,000 ANITA',
+    description: 'Hold at least 5,000 ANITA tokens in your wallet.',
+    actionUrl:
+      'https://inkypump.com/ink/trade/0x0606FC632ee812bA970af72F8489baAa443C4B98',
+    points: 0,
+    sortOrder: 1,
+    verifier: 'hold-anita-5k',
+  },
+  {
+    slug: 'anita-follow-anitaoninkcto',
+    kind: 'partner',
+    partner: 'anita',
+    title: 'Follow @ANITAONINKCTO on X',
+    description: 'Follow ANITA on X for news and memes.',
+    actionUrl: 'https://x.com/intent/follow?screen_name=ANITAONINKCTO',
+    points: 0,
+    sortOrder: 2,
+    verifier: 'x-follow-anitaoninkcto',
+  },
+  {
+    slug: 'anita-explore-nfts',
+    kind: 'partner',
+    partner: 'anita',
+    title: 'Explore ANITA NFTs',
+    description: 'Open the ANITA NFT collection on OpenSea.',
+    actionUrl: 'https://opensea.io/collection/anitaonink',
+    points: 0,
+    sortOrder: 3,
+    verifier: 'visit-anita-nfts',
+  },
+  {
+    slug: 'anita-complete-daily-quest',
+    kind: 'partner',
+    partner: 'anita',
+    title: 'Complete any daily quest',
+    description: "Finish any of today's daily quests on the home page.",
+    actionUrl: '/',
+    points: 0,
+    sortOrder: 4,
     verifier: 'any-daily-quest',
   },
 ];
