@@ -432,6 +432,20 @@ describe('buy-anita', () => {
       ).toBeNull();
     });
 
+    it('checks QUOTRON buys through Calamari, from $1', () => {
+      const [spec] = VERIFIERS['calamari-buy-quotron'];
+      expect(spec).toMatchObject({
+        type: 'token-buy',
+        token: '0xfe858a0Dd13DB45Cc11E89902B44e139865e2012',
+        via: '0x88B60D8d91457C297D50f3739481Db10c9097e5C',
+      });
+      expect(minUsdOf(VERIFIERS['calamari-buy-quotron'])).toBe(1);
+      expect(minUsdOf(withMinUsd(VERIFIERS['calamari-buy-quotron'], 10))).toBe(
+        10,
+      );
+      expect(isOnchainAction(VERIFIERS['calamari-buy-quotron'])).toBe(true);
+    });
+
     it('has one onchain $1 quest per stock', () => {
       for (const symbol of ['wtslax', 'wnvdax', 'waaplx', 'wantx']) {
         const specs = VERIFIERS[`deep-buy-${symbol}`];

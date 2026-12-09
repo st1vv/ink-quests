@@ -489,6 +489,19 @@ const QUESTS: SeedQuest[] = [
     tags: ['Perp DEX'],
     tiers: [100, 150, 200],
   }),
+  // Checked through Calamari's router (see calamari-buy-quotron).
+  ...tiered({
+    slug: 'daily-calamari-buy-quotron',
+    title: (usd) => `Buy $${usd} of QUOTRON on Calamari`,
+    description: (usd) =>
+      `Swap at least $${usd} of ETH into QUOTRON, the Quotrons token, on Calamari to complete this daily quest.`,
+    actionUrl: 'https://calamari.trade/',
+    points: 30,
+    sortOrder: 13,
+    verifier: 'calamari-buy-quotron',
+    tags: ['Token'],
+    tiers: [1, 2, 3],
+  }),
   // Buy a community token: one group, so at most one of them a day.
   ...[
     { symbol: 'KRAKMASK', token: '0x32bCB803f696C99Eb263D60a05CAfD8689026575' },

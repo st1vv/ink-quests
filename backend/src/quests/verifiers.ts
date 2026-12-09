@@ -209,6 +209,10 @@ const USDT0: Address = '0x0200C29006150606B650577BBE7B6248F58470c1';
 const MIN_QUEST_USD = 1;
 // Tokenized stock buys (see the cow-buy-* verifiers).
 const MIN_STOCK_USD = 5;
+// Calamari's UniversalRouter, its swap entry point (docs.calamari.trade);
+// see calamari-buy-quotron. Calamari is a Uniswap v4 fork on Ink whose
+// pools The Deep routes through too.
+const CALAMARI_ROUTER: Address = '0x88B60D8d91457C297D50f3739481Db10c9097e5C';
 // The Deep's swap router (AegisRouterV1), see the deep-buy-* verifiers.
 const THE_DEEP_ROUTER: Address = '0xF1D885Bc797825a22Be65a6E2dC7184AdF24CC90';
 
@@ -378,6 +382,17 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
       ],
     ]),
   ),
+  // QUOTRON, Quotrons' ERC-20 (the side that trades; its NFTs are minted
+  // alongside, at 0x69b5…7Be1), bought through Calamari's router. Valued by
+  // the ETH (or stablecoins) paid, like the deep-buy-* ones.
+  'calamari-buy-quotron': [
+    {
+      type: 'token-buy',
+      token: '0xfe858a0Dd13DB45Cc11E89902B44e139865e2012',
+      minUsd: MIN_QUEST_USD,
+      via: CALAMARI_ROUTER,
+    },
+  ],
   'buy-krakmask': [
     {
       type: 'token-buy',
