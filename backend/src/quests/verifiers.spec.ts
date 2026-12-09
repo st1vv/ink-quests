@@ -432,6 +432,17 @@ describe('buy-anita', () => {
       ).toBeNull();
     });
 
+    it('takes any OTO buy, from $1, with no router', () => {
+      const [spec] = VERIFIERS['buy-oto'];
+      expect(spec).toMatchObject({
+        type: 'token-buy',
+        token: '0x0e04Ca25B5cd15047946d89E21cBcDBaE43A323B',
+      });
+      expect('via' in spec).toBe(false);
+      expect(minUsdOf(withMinUsd(VERIFIERS['buy-oto'], 3))).toBe(3);
+      expect(isOnchainAction(VERIFIERS['buy-oto'])).toBe(true);
+    });
+
     it('checks QUOTRON buys through Calamari, from $1', () => {
       const [spec] = VERIFIERS['calamari-buy-quotron'];
       expect(spec).toMatchObject({

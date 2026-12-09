@@ -502,6 +502,20 @@ const QUESTS: SeedQuest[] = [
     tags: ['Token'],
     tiers: [1, 2, 3],
   }),
+  // Any buy of OTO counts (see buy-oto); the link is Otomate's swap page.
+  ...tiered({
+    slug: 'daily-buy-oto',
+    title: (usd) => `Buy $${usd} of OTO on Otomate`,
+    description: (usd) =>
+      `Buy at least $${usd} of OTO, the Otomate token, on Otomate to complete this daily quest.`,
+    actionUrl:
+      'https://www.otomate.fun/swap?network=ink&token=0x0e04ca25b5cd15047946d89e21cbcdbae43a323b',
+    points: 30,
+    sortOrder: 13,
+    verifier: 'buy-oto',
+    tags: ['Token'],
+    tiers: [1, 2, 3],
+  }),
   // Buy a community token: one group, so at most one of them a day.
   ...[
     { symbol: 'KRAKMASK', token: '0x32bCB803f696C99Eb263D60a05CAfD8689026575' },

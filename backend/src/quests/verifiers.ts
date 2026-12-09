@@ -393,6 +393,16 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
       via: CALAMARI_ROUTER,
     },
   ],
+  // Otomate's OTO (an OFT). otomate.fun swaps it in a Uniswap v3 pool
+  // through the shared SwapRouter02, so a buy there can't be told from one
+  // elsewhere: any buy counts, valued at its explorer price.
+  'buy-oto': [
+    {
+      type: 'token-buy',
+      token: '0x0e04Ca25B5cd15047946d89E21cBcDBaE43A323B', // OTO
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
   'buy-krakmask': [
     {
       type: 'token-buy',
