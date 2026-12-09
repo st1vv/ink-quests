@@ -422,6 +422,27 @@ const QUESTS: SeedQuest[] = [
       tags: ['DEX', 'xStocks'],
     }),
   ),
+  // Buy a tokenized stock on The Deep: one group, so at most one of them a
+  // day. Checked through The Deep's router (see the deep-buy-* verifiers).
+  ...[
+    { symbol: 'wTSLAx', name: 'Tesla' },
+    { symbol: 'wNVDAx', name: 'NVIDIA' },
+    { symbol: 'wAAPLx', name: 'Apple' },
+    { symbol: 'wANTx', name: 'Anthropic' },
+  ].map(
+    ({ symbol, name }): SeedQuest => ({
+      slug: `daily-deep-buy-${symbol.toLowerCase()}`,
+      kind: 'daily',
+      title: `Buy $1 of ${symbol} on The Deep`,
+      description: `Swap at least $1 into ${symbol}, the ${name} tokenized stock, on The Deep to complete this daily quest.`,
+      actionUrl: 'https://app.thedeep.ink/swap',
+      points: 30,
+      sortOrder: 6,
+      verifier: `deep-buy-${symbol.toLowerCase()}`,
+      groupKey: 'daily-deep-buy-stock',
+      tags: ['DEX', 'xStocks'],
+    }),
+  ),
   ...tiered({
     slug: 'daily-tydro-supply-weth',
     title: (usd) => `Supply $${usd} of ETH on Tydro`,
@@ -467,6 +488,33 @@ const QUESTS: SeedQuest[] = [
     verifier: 'nado-perp-trade',
     tags: ['Perp DEX'],
     tiers: [100, 150, 200],
+  }),
+  // Checked through Calamari's router (see calamari-buy-quotron).
+  ...tiered({
+    slug: 'daily-calamari-buy-quotron',
+    title: (usd) => `Buy $${usd} of QUOTRON on Calamari`,
+    description: (usd) =>
+      `Swap at least $${usd} of ETH into QUOTRON, the Quotrons token, on Calamari to complete this daily quest.`,
+    actionUrl: 'https://calamari.trade/',
+    points: 30,
+    sortOrder: 13,
+    verifier: 'calamari-buy-quotron',
+    tags: ['Token'],
+    tiers: [1, 2, 3],
+  }),
+  // Any buy of OTO counts (see buy-oto); the link is Otomate's swap page.
+  ...tiered({
+    slug: 'daily-buy-oto',
+    title: (usd) => `Buy $${usd} of OTO on Otomate`,
+    description: (usd) =>
+      `Buy at least $${usd} of OTO, the Otomate token, on Otomate to complete this daily quest.`,
+    actionUrl:
+      'https://www.otomate.fun/swap?network=ink&token=0x0e04ca25b5cd15047946d89e21cbcdbae43a323b',
+    points: 30,
+    sortOrder: 13,
+    verifier: 'buy-oto',
+    tags: ['Token'],
+    tiers: [1, 2, 3],
   }),
   // Buy a community token: one group, so at most one of them a day.
   ...[

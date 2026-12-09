@@ -6,6 +6,7 @@ import {
   formatUnits,
   isAddressEqual,
   parseAbi,
+  parseEventLogs,
   parseUnits,
   type Address,
   type Hex,
@@ -47,6 +48,13 @@ const referralRegistryAbi = parseAbi([
 
 // ETH is priced as WETH by the oracle.
 const WETH: Address = '0x4200000000000000000000000000000000000006';
+
+// Dollars a token buy can be paid in, at $1; all with 6 decimals.
+const STABLES = new Set([
+  '0x0200c29006150606b650577bbe7b6248f58470c1', // USD₮0
+  '0x2d270e6886d130d724215a266106e6832161eaed', // USDC
+  '0xe343167631d89b6ffc58b88d6b7fb0228795491d', // USDG
+]);
 
 export type Verification =
   // Done; txHash is the matching transaction, null for holding checks.
@@ -218,20 +226,33 @@ export class VerificationService {
       since,
     );
     if (!transfers.length) return null;
-    const usdPrice = await this.explorer.tokenUsdPrice(spec.token);
+    // Without an explorer price (the wrapped xStocks) the tokens count for
+    // nothing and the buy is valued by what was paid for it instead.
+    const usdPrice = await this.explorer
+      .tokenUsdPrice(spec.token)
+      .catch(() => 0);
 
-    // The ETH the user sent with the buying transaction, when they sent
-    // it themselves (a smart wallet's relayed calls aren't in their list).
+    // The user's own transactions: a smart wallet's relayed calls aren't in
+    // their list.
     let sent: Promise<ExplorerTx[]> | undefined;
-    const paidUsd = async (hash: Hex) => {
+    const sentTx = async (hash: Hex) => {
       sent ??= this.explorer.sentTransactions(user, since, now);
-      const tx = (await sent).find(
+      return (await sent).find(
         (t) => t.hash.toLowerCase() === hash.toLowerCase(),
       );
-      const wei = BigInt(tx?.value || '0');
-      if (wei === 0n) return 0;
-      const ethUsd = await this.prices.usdPrice(WETH);
-      return Number(formatUnits(wei * ethUsd, 18 + 8));
+    };
+
+    // What the user paid in the buying transaction: the ETH sent with it,
+    // plus any USD₮0, USDC or USDG they sent in it, at $1.
+    const paidUsd = async (hash: Hex) => {
+      const wei = BigInt((await sentTx(hash))?.value || '0');
+      const ethUsd =
+        wei === 0n
+          ? 0
+          : Number(
+              formatUnits(wei * (await this.prices.usdPrice(WETH)), 18 + 8),
+            );
+      return ethUsd + (await this.stablesSent(hash, user));
     };
 
     return findTokenBuy(
@@ -240,7 +261,36 @@ export class VerificationService {
       usdPrice,
       async (address) => Boolean(await this.client.getCode({ address })),
       paidUsd,
+      async (hash) => {
+        const tx = await sentTx(hash);
+        return Boolean(
+          tx?.to && spec.via && isAddressEqual(tx.to as Address, spec.via),
+        );
+      },
     );
+  }
+
+  // Dollars (USD₮0, USDC, USDG at $1) the user sent in a transaction, read
+  // from its Transfer logs.
+  private async stablesSent(hash: Hex, user: Address) {
+    const receipt = await this.client
+      .getTransactionReceipt({ hash })
+      .catch(() => null);
+    if (!receipt) return 0;
+    let total = 0n;
+    for (const log of parseEventLogs({
+      abi: erc20Abi,
+      eventName: 'Transfer',
+      logs: receipt.logs,
+    })) {
+      if (
+        STABLES.has(log.address.toLowerCase()) &&
+        isAddressEqual(log.args.from, user)
+      ) {
+        total += log.args.value;
+      }
+    }
+    return Number(formatUnits(total, 6));
   }
 
   private async succeededOnInk(hash: Hex) {
