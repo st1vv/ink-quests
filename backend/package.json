@@ -24,7 +24,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "ts-node src/database/seed.ts",
-    "db:backfill-check-in-tx": "ts-node src/database/backfill-check-in-tx.ts"
+    "db:backfill-check-in-tx": "ts-node src/database/backfill-check-in-tx.ts",
+    "report:ink-history": "ts-node src/database/report-ink-history.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
