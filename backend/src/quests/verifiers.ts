@@ -90,16 +90,16 @@ export type NadoPerpVolumeSpec = {
 // wallet doesn't count; adding liquidity's refund does, which is fine at
 // these amounts.
 //
-// With `via` only a buy through that contract counts: the user sent the
-// buying transaction to it (a DEX's router, e.g. The Deep's), so smart
-// wallets' relayed buys don't. Tokens with no explorer price (the wrapped
-// xStocks) are valued by what the user paid in that transaction: ETH, or
-// USD₮0, USDC or USDG at $1.
+// With `via` only a buy through one of those contracts counts: the user
+// sent the buying transaction to it (a DEX's routers, e.g. The Deep's), so
+// smart wallets' relayed buys don't. Tokens with no explorer price (the
+// wrapped xStocks) are valued by what the user paid in that transaction:
+// ETH, or USD₮0, USDC or USDG at $1.
 export type TokenBuySpec = {
   type: 'token-buy';
   token: Address;
   minUsd: number;
-  via?: Address;
+  via?: Address[];
 };
 
 // A CoW Swap order settled during the quest's window worth at least
@@ -209,10 +209,14 @@ const USDT0: Address = '0x0200C29006150606B650577BBE7B6248F58470c1';
 const MIN_QUEST_USD = 1;
 // Tokenized stock buys (see the cow-buy-* verifiers).
 const MIN_STOCK_USD = 5;
-// Calamari's UniversalRouter, its swap entry point (docs.calamari.trade);
-// see calamari-buy-quotron. Calamari is a Uniswap v4 fork on Ink whose
-// pools The Deep routes through too.
-const CALAMARI_ROUTER: Address = '0x88B60D8d91457C297D50f3739481Db10c9097e5C';
+// Calamari's UniversalRouters, both deployed by its deployer 0x3478…c1B7;
+// see calamari-buy-quotron. Its app swaps through 0xDD66…F798, which its
+// docs don't list yet; the docs' 0x88B6…7e5C is the earlier one. Calamari
+// is a Uniswap v4 fork on Ink whose pools The Deep routes through too.
+const CALAMARI_ROUTERS: Address[] = [
+  '0xDD6609FcE74BcD9093b0f1BED0d6Cb9F637FF798',
+  '0x88B60D8d91457C297D50f3739481Db10c9097e5C',
+];
 // The Deep's swap router (AegisRouterV1), see the deep-buy-* verifiers.
 const THE_DEEP_ROUTER: Address = '0xF1D885Bc797825a22Be65a6E2dC7184AdF24CC90';
 
@@ -377,7 +381,7 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
           type: 'token-buy',
           token,
           minUsd: MIN_QUEST_USD,
-          via: THE_DEEP_ROUTER,
+          via: [THE_DEEP_ROUTER],
         },
       ],
     ]),
@@ -390,7 +394,7 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
       type: 'token-buy',
       token: '0xfe858a0Dd13DB45Cc11E89902B44e139865e2012',
       minUsd: MIN_QUEST_USD,
-      via: CALAMARI_ROUTER,
+      via: CALAMARI_ROUTERS,
     },
   ],
   // Otomate's OTO (an OFT). otomate.fun swaps it in a Uniswap v3 pool
@@ -847,7 +851,7 @@ export const findTokenBuy = async (
   usdPrice: number,
   isContract: (address: Address) => Promise<boolean>,
   paidUsd: (hash: Hex) => Promise<number>,
-  // Whether the user sent this transaction to `spec.via`; only asked when
+  // Whether the user sent this transaction to one of `spec.via`; only asked when
   // the spec has one.
   sentVia: (hash: Hex) => Promise<boolean> = () => Promise.resolve(true),
 ) => {

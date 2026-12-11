@@ -263,8 +263,9 @@ export class VerificationService {
       paidUsd,
       async (hash) => {
         const tx = await sentTx(hash);
+        const to = tx?.to as Address | undefined;
         return Boolean(
-          tx?.to && spec.via && isAddressEqual(tx.to as Address, spec.via),
+          to && spec.via?.some((router) => isAddressEqual(to, router)),
         );
       },
     );

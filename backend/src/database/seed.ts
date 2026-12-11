@@ -504,7 +504,9 @@ const QUESTS: SeedQuest[] = [
     title: (usd) => `Buy $${usd} of QUOTRON on Calamari`,
     description: (usd) =>
       `Swap at least $${usd} of ETH into QUOTRON, the Quotrons token, on Calamari to complete this daily quest.`,
-    actionUrl: 'https://calamari.trade/',
+    // Opens the ETH → QUOTRON swap.
+    actionUrl:
+      'https://calamari.trade/?in=q%3Aeth&out=t%3A0xfe858a0dd13db45cc11e89902b44e139865e2012',
     points: 30,
     sortOrder: 13,
     verifier: 'calamari-buy-quotron',
