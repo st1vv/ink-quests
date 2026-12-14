@@ -13,6 +13,7 @@ const TAG_COLORS: Record<string, BadgeVariant> = {
   // Twitter's classic sky blue.
   Social: "cyan",
   xStocks: "turquoise",
+  Launchpad: "rose",
 };
 
 export const tagVariant = (tag: string): BadgeVariant =>

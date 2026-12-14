@@ -87,11 +87,15 @@ export type NadoPerpVolumeSpec = {
 // smart wallets' relayed buys don't. Tokens with no explorer price (the
 // wrapped xStocks) are valued by what the user paid in that transaction:
 // ETH, or USD₮0, USDC or USDG at $1.
+//
+// `notFrom` lists contracts that send the token without a buy (e.g. a
+// holder airdrop vault); what they send never counts.
 export type TokenBuySpec = {
   type: 'token-buy';
   token: Address;
   minUsd: number;
   via?: Address[];
+  notFrom?: Address[];
 };
 
 // A CoW Swap order settled during the quest's window worth at least
@@ -402,6 +406,18 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
       minUsd: MIN_QUEST_USD,
     },
   ],
+  // Hookit's HKT. It trades in a Uniswap v4 pool with Hookit's launch hook,
+  // and buys through Hookit's app and elsewhere look alike: any buy counts,
+  // valued at its explorer price. Its holder drop vault pays holders small
+  // shares of HKT, which aren't buys.
+  'buy-hkt': [
+    {
+      type: 'token-buy',
+      token: '0xcf010BA185Fd6ee6027b141e2C32614D673f8258', // HKT
+      minUsd: MIN_QUEST_USD,
+      notFrom: ['0xf4574ef795A758E74B1e3815F2E5158945BFCd7F'], // HktHolderDropVault
+    },
+  ],
   'buy-krakmask': [
     {
       type: 'token-buy',
@@ -447,6 +463,8 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   'visit-boinkerage': [{ type: 'visit' }],
   'x-follow-anitaoninkcto': [{ type: 'x-follow', handle: 'ANITAONINKCTO' }],
   'visit-anita-nfts': [{ type: 'visit' }],
+  'visit-hookit': [{ type: 'visit' }],
+  'x-follow-hookitfun': [{ type: 'x-follow', handle: 'hookitfun' }],
   // Boinkerage (BOINKERAGE), 1,222 tokens; the ERC-721 OpenSea's
   // boinkeragenfts page lists.
   'hold-boinkerage': [
@@ -489,6 +507,15 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   ],
   // ANITA itself, the CA anita.ink lists. 0x716d…453a, also passed around
   // as ANITA's address, is its Uniswap v2 pool with WETH (an LP token).
+  // HOOKIT (HKT), Hookit's own token (a LaunchToken from its launchpad).
+  'hold-hookit-5k': [
+    {
+      type: 'token-holder',
+      token: '0xcf010BA185Fd6ee6027b141e2C32614D673f8258', // HKT
+      decimals: 18,
+      minBalance: 5_000,
+    },
+  ],
   'hold-anita-5k': [
     {
       type: 'token-holder',
@@ -885,6 +912,7 @@ export const findTokenBuy = async (
     // From a contract (a pool, router or aggregator), or from Relay's
     // solver, which fills cross-chain buys with a plain transfer.
     const from = t.from.toLowerCase();
+    if (spec.notFrom?.some((a) => a.toLowerCase() === from)) continue;
     if (from !== RELAY_SOLVER && !(await isContract(t.from as Address))) {
       continue;
     }

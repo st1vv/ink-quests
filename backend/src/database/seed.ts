@@ -13,7 +13,13 @@ loadEnvFile();
 
 // Badges on a partner's card. Add new ones here so every partner spells
 // them the same way.
-type PartnerTag = 'NFT' | 'Token' | 'Perp DEX' | 'Lending' | 'xStocks';
+type PartnerTag =
+  | 'NFT'
+  | 'Token'
+  | 'Perp DEX'
+  | 'Lending'
+  | 'xStocks'
+  | 'Launchpad';
 
 type SeedPartner = Omit<
   typeof partners.$inferInsert,
@@ -31,7 +37,8 @@ type QuestTag =
   | 'Perp DEX'
   | 'Social'
   | 'Token'
-  | 'xStocks';
+  | 'xStocks'
+  | 'Launchpad';
 
 type SeedQuest = Omit<
   typeof quests.$inferInsert,
@@ -248,13 +255,24 @@ const PARTNERS: SeedPartner[] = [
   },
   {
     slug: 'anita',
-    title: 'ANITA',
+    title: 'Anita',
     description:
       'Anita, the mascot of Ink on chain: a community token with its own NFT collection.',
     imageUrl: '/campaigns/anita.webp',
     websiteUrl: 'https://anita.ink/',
     rewardXp: 100,
     tags: ['Token', 'NFT'],
+  },
+  {
+    slug: 'hookit',
+    title: 'Hookit',
+    description:
+      'A permissionless launchpad on Ink: bonding-curve launches, locked liquidity and tokenized stocks.',
+    // Until this file is added the card shows its gradient fallback.
+    imageUrl: '/campaigns/hookit.webp',
+    websiteUrl: 'https://www.hookit.fun/',
+    rewardXp: 100,
+    tags: ['Launchpad', 'Token'],
   },
 ];
 
@@ -530,7 +548,21 @@ const QUESTS: SeedQuest[] = [
     points: 30,
     sortOrder: 13,
     verifier: 'buy-oto',
-    tags: ['Token'],
+    tags: ['Token', 'Launchpad'],
+    tiers: [1, 2, 3],
+  }),
+  // Any buy of HKT counts (see buy-hkt); the link is its page on Hookit.
+  ...tiered({
+    slug: 'daily-buy-hkt',
+    title: (usd) => `Buy $${usd} of HKT on Hookit`,
+    description: (usd) =>
+      `Buy at least $${usd} of HKT, the Hookit token, on Hookit to complete this daily quest.`,
+    actionUrl:
+      'https://www.hookit.fun/token/0xcf010BA185Fd6ee6027b141e2C32614D673f8258',
+    points: 30,
+    sortOrder: 13,
+    verifier: 'buy-hkt',
+    tags: ['Token', 'Launchpad'],
     tiers: [1, 2, 3],
   }),
   // Buy a community token: one group, so at most one of them a day.
@@ -1470,7 +1502,7 @@ const QUESTS: SeedQuest[] = [
     kind: 'partner',
     partner: 'anita',
     title: 'Follow @ANITAONINKCTO on X',
-    description: 'Follow ANITA on X for news and memes.',
+    description: 'Follow Anita on X for news and memes.',
     actionUrl: 'https://x.com/intent/follow?screen_name=ANITAONINKCTO',
     points: 0,
     sortOrder: 2,
@@ -1480,8 +1512,8 @@ const QUESTS: SeedQuest[] = [
     slug: 'anita-explore-nfts',
     kind: 'partner',
     partner: 'anita',
-    title: 'Explore ANITA NFTs',
-    description: 'Open the ANITA NFT collection on OpenSea.',
+    title: 'Explore Anita NFTs',
+    description: 'Open the Anita NFT collection on OpenSea.',
     actionUrl: 'https://opensea.io/collection/anitaonink',
     points: 0,
     sortOrder: 3,
@@ -1491,6 +1523,53 @@ const QUESTS: SeedQuest[] = [
     slug: 'anita-complete-daily-quest',
     kind: 'partner',
     partner: 'anita',
+    title: 'Complete any daily quest',
+    description: "Finish any of today's daily quests on the home page.",
+    actionUrl: '/',
+    points: 0,
+    sortOrder: 4,
+    verifier: 'any-daily-quest',
+  },
+  // Hookit
+  {
+    slug: 'hookit-explore-launchpad',
+    kind: 'partner',
+    partner: 'hookit',
+    title: 'Explore Hookit',
+    description:
+      'Open the Hookit launchpad and browse the tokens launching on Ink.',
+    actionUrl: 'https://www.hookit.fun/',
+    points: 0,
+    sortOrder: 1,
+    verifier: 'visit-hookit',
+  },
+  {
+    slug: 'hookit-follow-hookitfun',
+    kind: 'partner',
+    partner: 'hookit',
+    title: 'Follow @hookitfun on X',
+    description: 'Follow Hookit on X for new launches and news.',
+    actionUrl: 'https://x.com/intent/follow?screen_name=hookitfun',
+    points: 0,
+    sortOrder: 2,
+    verifier: 'x-follow-hookitfun',
+  },
+  {
+    slug: 'hookit-hold-5k-hkt',
+    kind: 'partner',
+    partner: 'hookit',
+    title: 'Hold 5,000 HKT',
+    description: 'Hold at least 5,000 HKT, the Hookit token, in your wallet.',
+    actionUrl:
+      'https://www.hookit.fun/token/0xcf010BA185Fd6ee6027b141e2C32614D673f8258',
+    points: 0,
+    sortOrder: 3,
+    verifier: 'hold-hookit-5k',
+  },
+  {
+    slug: 'hookit-complete-daily-quest',
+    kind: 'partner',
+    partner: 'hookit',
     title: 'Complete any daily quest',
     description: "Finish any of today's daily quests on the home page.",
     actionUrl: '/',

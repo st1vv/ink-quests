@@ -408,6 +408,19 @@ describe('buy-anita', () => {
     expect(await find([transfer(5000n, { from: FRIEND })])).toBeNull();
   });
 
+  it('ignores what a notFrom contract sends, however much', async () => {
+    const dropped = { ...spec, notFrom: [POOL as Address] };
+    expect(
+      await findTokenBuy(
+        dropped,
+        [transfer(10n ** 6n)],
+        PRICE,
+        isContract,
+        () => Promise.resolve(0),
+      ),
+    ).toBeNull();
+  });
+
   // A buy paid on another chain through Relay: its solver sends the token.
   it("accepts the token from Relay's solver", async () => {
     const solver = '0xf70da97812cb96acdf810712aa562db8dfa3dbef';

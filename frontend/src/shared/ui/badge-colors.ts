@@ -14,6 +14,7 @@ const VARIANTS = {
   turquoise: "border-[#40e0d0]/30 bg-[#40e0d0]/10 text-[#7ef0e4]",
   // Tydro's muted olive green (#648355), lightened to read on dark.
   sage: "border-[#7fa36a]/35 bg-[#648355]/20 text-[#a9c997]",
+  rose: "border-rose-400/30 bg-rose-400/10 text-rose-300",
   blue: "border-blue-500/40 bg-blue-500/15 text-blue-400",
 };
 
