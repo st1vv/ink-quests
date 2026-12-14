@@ -124,17 +124,22 @@ accepted calls; the quest is done when any of them matches:
 ],
 ```
 
-The InkySwap swap quest uses `{ type: 'inkyswap-swap', minUsd: 1 }`: a successful swap through
-InkySwap's UniversalRouter (what its UI uses) or the V2 router from its docs, both on the same V2
-pools. The swap is valued by its ETH/WETH side (ETH sent, WETH in, or the guaranteed WETH out) at
-Tydro's oracle price; token-to-token swaps without WETH and V4 swaps paid in tokens can't be valued
-and don't count. See `src/quests/swap.ts`.
+The Uniswap swap quest uses `{ type: 'dex-swap', dex: 'uniswap', minUsd: 1 }`: a successful swap
+through either of Uniswap's UniversalRouters on Ink (`0x1129…1fa0` and Universal Router 2.1.2
+`0x661E…F08d`, from Uniswap's v4 deployments), through its v4, v3 or v2 pools. The swap is valued
+by its WETH side (ETH sent, WETH in, or the guaranteed WETH out) at Tydro's oracle price or its
+dollar side (USD₮0, USDC or USDG) at $1, whichever passes; swaps with neither can't be valued and
+don't count. See `src/quests/swap.ts`.
+
+Token buys (`token-buy`) link to Relay's ETH → token swap; any DEX or aggregator counts. A token
+counts when it arrives from a contract, or from Relay's solver (`0xf70d…dbef`), which fills buys
+paid on another chain with a plain transfer.
 
 The Velodrome swap quest uses `{ type: 'velodrome-swap', minUsd: 1 }`: a successful swap through
 Velodrome's UniversalRouter `0xcAF2…7c67`, the address its app is built with for Ink (the older
 router in Velodrome's `deployment-addresses/ink.json` isn't used by the app). Slipstream (V3) and
-V2 pools both count. The swap is valued by its WETH side at Tydro's oracle price or its USD₮0 side
-at $1, whichever passes; swaps with neither token can't be valued and don't count. See
+V2 pools both count. The swap is valued by its WETH side at Tydro's oracle price or its dollar side
+(USD₮0, USDC or USDG) at $1, whichever passes; swaps with neither token can't be valued and don't count. See
 `src/quests/velodrome.ts`.
 
 Holder quests use `{ type: 'nft-holder', contract: '0x…' }` instead: the claim passes when the

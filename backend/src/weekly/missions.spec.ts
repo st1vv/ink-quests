@@ -56,7 +56,7 @@ describe('onchain quests mission', () => {
   const onchain = [
     'ink-gm',
     'ink-gm-to-inkquests',
-    'inkyswap-swap',
+    'uniswap-swap',
     'velodrome-swap',
     'cow-swap',
     'cow-buy-wspyx',

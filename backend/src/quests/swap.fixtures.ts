@@ -1,6 +1,7 @@
 import type { Hex } from 'viem';
 
-// Real InkySwap UniversalRouter calls on Ink, for tests.
+// Real UniversalRouter calls on Ink, for tests (recorded on a fork of
+// Uniswap's UniversalRouter; Uniswap's own use the same encoding).
 
 // 0x2864f8b6…17e2: 5.066669 USD₮0 -> ETH through a V4 pool (PERMIT2_PERMIT,
 // V4_SWAP: SWAP_EXACT_IN_SINGLE, SETTLE_ALL, TAKE_ALL), no ETH sent.

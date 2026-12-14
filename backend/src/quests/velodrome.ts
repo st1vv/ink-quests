@@ -6,7 +6,7 @@ import {
 } from 'viem';
 import type { ExplorerTx } from './explorer.client';
 import type { SwapValue } from './swap';
-import { addV4SwapLegs } from './v4-swap';
+import { addV4SwapLegs, DOLLAR_STABLES } from './v4-swap';
 
 // Velodrome's UniversalRouter, the one its app (velo.drome.eth.limo) sends
 // swaps to on Ink: VITE_UNIVERSAL_ROUTER_ADDRESS_57073 in the app's build. The same address on every Superchain
@@ -15,7 +15,6 @@ import { addV4SwapLegs } from './v4-swap';
 export const VELODROME_UNIVERSAL_ROUTER =
   '0xcAF22ce31298CF2BF1D152862F80216478ad7c67';
 const WETH = '0x4200000000000000000000000000000000000006';
-const USDT0 = '0x0200c29006150606b650577bbe7b6248f58470c1';
 
 const routerAbi = parseAbi([
   'function execute(bytes commands, bytes[] inputs, uint256 deadline)',
@@ -93,7 +92,7 @@ const addLegs = (value: SwapValue, command: number, input: Hex) => {
 
   for (const [token, moved] of legs) {
     if (token === WETH) value.weth = max(value.weth, moved);
-    if (token === USDT0) value.usdt0 = max(value.usdt0, moved);
+    if (DOLLAR_STABLES.has(token)) value.usdt0 = max(value.usdt0, moved);
   }
 };
 

@@ -49,6 +49,12 @@ const NADO_URL = 'https://app.nado.xyz?join=inkquests';
 // referral, so users know before they open it.
 const REFERRAL_NOTE = 'The link includes our InkQuests referral.';
 
+// Relay's swap page on Ink, ETH -> `token`, from Relay's deep-link format
+// (docs.relay.link, Deep Linking). Relay routes the buy through whatever
+// pools hold the token, and takes ETH from other chains too.
+const relayBuyUrl = (token: string) =>
+  `https://relay.link/bridge/ink?fromChainId=57073&fromCurrency=0x0000000000000000000000000000000000000000&toCurrency=${token}`;
+
 // Tydro's ETH (WETH) market, where ETH supply quests point.
 const TYDRO_WETH_URL =
   'https://app.tydro.com/reserve-overview/?underlyingAsset=0x4200000000000000000000000000000000000006&marketName=proto_ink_v3';
@@ -357,14 +363,14 @@ const QUESTS: SeedQuest[] = [
     groupKey: 'daily-gm',
   },
   ...tiered({
-    slug: 'daily-inkyswap-swap',
-    title: (usd) => `Swap $${usd} on InkySwap`,
+    slug: 'daily-uniswap-swap',
+    title: (usd) => `Swap $${usd} on Uniswap`,
     description: (usd) =>
-      `Swap at least $${usd} worth on InkySwap to complete this daily quest.`,
-    actionUrl: 'https://inkyswap.com/swap',
+      `Swap at least $${usd} worth on Uniswap on Ink to complete this daily quest.`,
+    actionUrl: 'https://app.uniswap.org/swap?chain=ink',
     points: 30,
     sortOrder: 2,
-    verifier: 'inkyswap-swap',
+    verifier: 'uniswap-swap',
     tags: ['DEX'],
   }),
   ...tiered({
@@ -537,9 +543,9 @@ const QUESTS: SeedQuest[] = [
       slug: `daily-buy-${symbol.toLowerCase()}`,
       kind: 'daily',
       title: `Buy $1 of ${symbol}`,
-      description: `Buy at least $1 worth of ${symbol} on Ink, on InkyPump or any DEX, to complete this daily quest.`,
-      // The token's trading page; any other DEX or aggregator counts too.
-      actionUrl: `https://inkypump.com/ink/trade/${token}`,
+      description: `Buy at least $1 worth of ${symbol} on Ink, with Relay or any DEX, to complete this daily quest.`,
+      // Relay's ETH -> token swap; any other DEX or aggregator counts too.
+      actionUrl: relayBuyUrl(token),
       points: 30,
       sortOrder: 15,
       verifier: `buy-${symbol.toLowerCase()}`,
@@ -997,8 +1003,7 @@ const QUESTS: SeedQuest[] = [
     partner: 'krak-mask',
     title: 'Hold 10,000 KRAKMASK',
     description: 'Hold at least 10,000 KRAKMASK tokens in your wallet.',
-    actionUrl:
-      'https://inkypump.com/ink/trade/0x32bCB803f696C99Eb263D60a05CAfD8689026575',
+    actionUrl: relayBuyUrl('0x32bCB803f696C99Eb263D60a05CAfD8689026575'),
     points: 0,
     sortOrder: 2,
     verifier: 'hold-krakmask-10k',
@@ -1193,8 +1198,7 @@ const QUESTS: SeedQuest[] = [
     partner: 'beast',
     title: 'Hold 5,000 BEAST',
     description: 'Hold at least 5,000 BEAST tokens in your wallet.',
-    actionUrl:
-      'https://inkypump.com/ink/trade/0xD95B9A5Fa7C2708fD4FE0E07E59bDE1Ef35b194a',
+    actionUrl: relayBuyUrl('0xD95B9A5Fa7C2708fD4FE0E07E59bDE1Ef35b194a'),
     points: 0,
     sortOrder: 2,
     verifier: 'hold-beast-5k',
@@ -1456,8 +1460,7 @@ const QUESTS: SeedQuest[] = [
     partner: 'anita',
     title: 'Hold 5,000 ANITA',
     description: 'Hold at least 5,000 ANITA tokens in your wallet.',
-    actionUrl:
-      'https://inkypump.com/ink/trade/0x0606FC632ee812bA970af72F8489baAa443C4B98',
+    actionUrl: relayBuyUrl('0x0606FC632ee812bA970af72F8489baAa443C4B98'),
     points: 0,
     sortOrder: 1,
     verifier: 'hold-anita-5k',

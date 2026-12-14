@@ -163,10 +163,7 @@ export class VerificationService {
     }
 
     const hasCallSpecs = specs.some(
-      (s) =>
-        s.type === 'contract-call' ||
-        s.type === 'inkyswap-swap' ||
-        s.type === 'dex-swap',
+      (s) => s.type === 'contract-call' || s.type === 'dex-swap',
     );
     if (!hasCallSpecs) {
       const missing = nado.length

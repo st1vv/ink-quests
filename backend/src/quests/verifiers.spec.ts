@@ -2,7 +2,7 @@ import type { Address } from 'viem';
 import type { ExplorerTokenTransfer, ExplorerTx } from './explorer.client';
 import type { CowOrder } from './cow.client';
 import type { RelayRequest } from './relay.client';
-import { INKYSWAP_UNIVERSAL_ROUTER } from './swap';
+import { UNISWAP_UNIVERSAL_ROUTERS } from './swap';
 import {
   V4_ETH_TO_USDT0,
   V4_ETH_TO_USDT0_VALUE,
@@ -250,7 +250,7 @@ describe('withMinUsd', () => {
     for (const key of [
       'tydro-supply-weth',
       'tydro-supply-usdt',
-      'inkyswap-swap',
+      'uniswap-swap',
       'velodrome-swap',
       'relay-bridge-to-ink',
     ]) {
@@ -267,8 +267,8 @@ describe('withMinUsd', () => {
 
   it('leaves verifiers without amounts, and null, untouched', () => {
     expect(withMinUsd(VERIFIERS['ink-gm'], 5)).toEqual(VERIFIERS['ink-gm']);
-    expect(withMinUsd(VERIFIERS['inkyswap-swap'], null)).toBe(
-      VERIFIERS['inkyswap-swap'],
+    expect(withMinUsd(VERIFIERS['uniswap-swap'], null)).toBe(
+      VERIFIERS['uniswap-swap'],
     );
   });
 
@@ -293,28 +293,29 @@ describe('task types', () => {
   });
 });
 
-describe('inkyswap-swap', () => {
-  // The real swap a user made for the $5 daily: 5.066669 USD₮0 -> ETH
-  // through an InkySwap V4 pool, so no ETH was sent with it.
-  const usdtToEth = tx(INKYSWAP_UNIVERSAL_ROUTER, V4_USDT0_TO_ETH);
+describe('uniswap-swap', () => {
+  const [ROUTER] = UNISWAP_UNIVERSAL_ROUTERS;
+  // A real 5.066669 USD₮0 -> ETH swap through a V4 pool (same UniversalRouter
+  // encoding as Uniswap's), so no ETH was sent with it.
+  const usdtToEth = tx(ROUTER, V4_USDT0_TO_ETH);
 
   it('counts USD₮0 paid into a V4 swap at $1', async () => {
     expect(
-      await matches(withMinUsd(VERIFIERS['inkyswap-swap'], 5), usdtToEth),
+      await matches(withMinUsd(VERIFIERS['uniswap-swap'], 5), usdtToEth),
     ).toBe(true);
   });
 
   it('still needs the full amount', async () => {
     expect(
-      await matches(withMinUsd(VERIFIERS['inkyswap-swap'], 10), usdtToEth),
+      await matches(withMinUsd(VERIFIERS['uniswap-swap'], 10), usdtToEth),
     ).toBe(false);
   });
 
   it('a swap worth $0.05 in ETH misses the $1 tier', async () => {
-    const small = tx(INKYSWAP_UNIVERSAL_ROUTER, V4_ETH_TO_USDT0, {
+    const small = tx(ROUTER, V4_ETH_TO_USDT0, {
       value: V4_ETH_TO_USDT0_VALUE.toString(),
     });
-    expect(await matches(VERIFIERS['inkyswap-swap'], small)).toBe(false);
+    expect(await matches(VERIFIERS['uniswap-swap'], small)).toBe(false);
   });
 });
 
@@ -364,7 +365,7 @@ describe('buy-anita', () => {
     expect(await find([transfer(949n)], { '0xbuy': 0.94 })).toBeNull();
   });
 
-  // A real $1 buy on InkyPump: fees and the explorer's price put the
+  // A real $1 buy on a launchpad DEX: fees and the explorer's price put the
   // tokens at $0.996.
   it('accepts $1 of ETH paid even when the tokens come out short', async () => {
     expect(await find([transfer(996n)], { '0xbuy': 1 })).toBe('0xbuy');
@@ -372,6 +373,12 @@ describe('buy-anita', () => {
 
   it('rejects the token sent from another wallet', async () => {
     expect(await find([transfer(5000n, { from: FRIEND })])).toBeNull();
+  });
+
+  // A buy paid on another chain through Relay: its solver sends the token.
+  it("accepts the token from Relay's solver", async () => {
+    const solver = '0xf70da97812cb96acdf810712aa562db8dfa3dbef';
+    expect(await find([transfer(1000n, { from: solver })])).toBe('0xbuy');
   });
 
   it('rejects another token, whatever the amount', async () => {

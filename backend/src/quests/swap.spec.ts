@@ -7,10 +7,9 @@ import {
 } from 'viem';
 import type { ExplorerTx } from './explorer.client';
 import {
-  INKYSWAP_UNIVERSAL_ROUTER,
-  INKYSWAP_V2_ROUTER,
-  inkySwapValue,
-  inkySwapWethValue,
+  UNISWAP_UNIVERSAL_ROUTERS,
+  uniswapValue,
+  uniswapWethValue,
 } from './swap';
 import {
   V4_ETH_TO_USDT0,
@@ -24,6 +23,7 @@ const OTHER: Address = '0x2222222222222222222222222222222222222222';
 const ME: Address = '0x00000000000000000000000000000000000000aa';
 const CONTRACT_BALANCE = 1n << 255n;
 const ETH = 10n ** 18n;
+const [ROUTER, ROUTER_2_1_2] = UNISWAP_UNIVERSAL_ROUTERS;
 
 const tx = (to: string, input: Hex, value = 0n, isError = '0'): ExplorerTx => ({
   hash: '0x00',
@@ -72,18 +72,74 @@ const wrap = encodeAbiParameters(
   [ME, CONTRACT_BALANCE],
 );
 
+// A packed V3 path: token, 3-byte fee (0.3%), token, …
+const v3Path = (tokens: Address[]): Hex =>
+  `0x${tokens.map((t) => t.slice(2).toLowerCase()).join('000bb8')}`;
+const v3Input = (amount: bigint, bound: bigint, tokens: Address[]) =>
+  encodeAbiParameters(
+    [
+      { type: 'address' },
+      { type: 'uint256' },
+      { type: 'uint256' },
+      { type: 'bytes' },
+      { type: 'bool' },
+    ],
+    [ME, amount, bound, v3Path(tokens), true],
+  );
+const V3_IN = 0x00;
+const V3_OUT = 0x01;
+const USDC: Address = '0x2d270e6886d130d724215a266106e6832161eaed';
+const USDG: Address = '0xe343167631d89b6ffc58b88d6b7fb0228795491d';
+
+describe('V3 swaps', () => {
+  it('exact in: counts the WETH paid in', () => {
+    const input = execute([V3_IN], [v3Input(ETH / 4n, 1n, [WETH, MEME])]);
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(ETH / 4n);
+  });
+
+  it('exact in: counts the guaranteed WETH out', () => {
+    const input = execute([V3_IN], [v3Input(5n, ETH / 6n, [MEME, WETH])]);
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(ETH / 6n);
+  });
+
+  it('exact out: the path runs from the token bought, so WETH bought counts', () => {
+    // Buying exactly 1/3 ETH of WETH with MEME: path WETH <- MEME.
+    const input = execute(
+      [V3_OUT],
+      [v3Input(ETH / 3n, 10n ** 30n, [WETH, MEME])],
+    );
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(ETH / 3n);
+  });
+
+  it('exact out: a cap on the WETH paid is not an amount', () => {
+    // Buying exactly 5 MEME for at most 1 ETH: path MEME <- WETH.
+    const input = execute([V3_OUT], [v3Input(5n, ETH, [MEME, WETH])]);
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(0n);
+  });
+});
+
+describe('dollar stablecoins', () => {
+  it('counts USDC and USDG at $1, like USD₮0', () => {
+    const usdc = execute([V3_IN], [v3Input(3_610_000_000n, 1n, [USDC, MEME])]);
+    expect(uniswapValue(tx(ROUTER, usdc))).toEqual({
+      weth: 0n,
+      usdt0: 3_610_000_000n,
+    });
+    const usdg = execute([V2_IN], [v2Input(25_100_000n, 1n, [USDG, MEME])]);
+    expect(uniswapValue(tx(ROUTER, usdg))?.usdt0).toBe(25_100_000n);
+  });
+});
+
 describe('UniversalRouter swaps', () => {
   it('ETH -> token: takes the ETH sent, not the CONTRACT_BALANCE marker', () => {
     const input = execute(
       [WRAP_ETH, V2_IN],
       [wrap, v2Input(CONTRACT_BALANCE, 1n, [WETH, MEME])],
     );
-    // The shape of the swap made from the InkySwap UI: 0.0001 ETH.
-    expect(
-      inkySwapWethValue(
-        tx(INKYSWAP_UNIVERSAL_ROUTER, input, 100_000_000_000_000n),
-      ),
-    ).toBe(100_000_000_000_000n);
+    // The shape of a swap made from a UniversalRouter UI: 0.0001 ETH.
+    expect(uniswapWethValue(tx(ROUTER, input, 100_000_000_000_000n))).toBe(
+      100_000_000_000_000n,
+    );
   });
 
   it('token -> ETH: takes the guaranteed WETH out', () => {
@@ -91,9 +147,7 @@ describe('UniversalRouter swaps', () => {
       [V2_IN, UNWRAP_WETH],
       [v2Input(5000n, ETH / 100n, [MEME, WETH]), wrap],
     );
-    expect(inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input))).toBe(
-      ETH / 100n,
-    );
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(ETH / 100n);
   });
 
   it('WETH -> token exact in, after a permit: takes amountIn', () => {
@@ -101,45 +155,35 @@ describe('UniversalRouter swaps', () => {
       [PERMIT2_PERMIT, V2_IN],
       ['0x', v2Input(ETH / 2n, 1n, [WETH, MEME])],
     );
-    expect(inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input))).toBe(
-      ETH / 2n,
-    );
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(ETH / 2n);
   });
 
   it('exact out to WETH: takes the exact amount out; amountInMax never counts', () => {
     const toWeth = execute([V2_OUT], [v2Input(ETH / 4n, 9n, [MEME, WETH])]);
-    expect(inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, toWeth))).toBe(
-      ETH / 4n,
-    );
+    expect(uniswapWethValue(tx(ROUTER, toWeth))).toBe(ETH / 4n);
     const fromWeth = execute([V2_OUT], [v2Input(5n, ETH, [WETH, MEME])]);
-    expect(inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, fromWeth))).toBe(0n);
+    expect(uniswapWethValue(tx(ROUTER, fromWeth))).toBe(0n);
   });
 
   it('V4 swap: counts only the ETH sent with it', () => {
     const input = execute([V4_SWAP], ['0x1234']);
-    expect(
-      inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input, ETH / 10n)),
-    ).toBe(ETH / 10n);
-    expect(inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input))).toBe(0n);
+    expect(uniswapWethValue(tx(ROUTER, input, ETH / 10n))).toBe(ETH / 10n);
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(0n);
   });
 
   it('token -> token without WETH: value unknown', () => {
     const input = execute([V2_IN], [v2Input(ETH, 1n, [MEME, OTHER])]);
-    expect(inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input))).toBe(0n);
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(0n);
   });
 
   it('no swap command (only a permit): not a swap, even with ETH sent', () => {
     const input = execute([PERMIT2_PERMIT], ['0x']);
-    expect(inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input, ETH))).toBe(
-      0n,
-    );
+    expect(uniswapWethValue(tx(ROUTER, input, ETH))).toBe(0n);
   });
 
   it('a reverted transaction never counts', () => {
     const input = execute([V4_SWAP], ['0x1234']);
-    expect(
-      inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input, ETH, '1')),
-    ).toBe(0n);
+    expect(uniswapWethValue(tx(ROUTER, input, ETH, '1'))).toBe(0n);
   });
 
   it('ignores the command flag bit (0x80, allow revert)', () => {
@@ -147,98 +191,24 @@ describe('UniversalRouter swaps', () => {
       [0x80 | V2_IN],
       [v2Input(ETH / 2n, 1n, [WETH, MEME])],
     );
-    expect(inkySwapWethValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input))).toBe(
-      ETH / 2n,
-    );
+    expect(uniswapWethValue(tx(ROUTER, input))).toBe(ETH / 2n);
   });
 });
 
-describe('InkySwap V2 router swaps', () => {
-  const v2Abi = parseAbi([
-    'function swapExactETHForTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline)',
-    'function swapExactTokensForETH(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline)',
-    'function swapTokensForExactETH(uint256 amountOut, uint256 amountInMax, address[] path, address to, uint256 deadline)',
-    'function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline)',
-    'function addLiquidityETH(address token, uint256 amountTokenDesired, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline)',
-  ]);
-  const call = (
-    functionName:
-      | 'swapExactETHForTokens'
-      | 'swapExactTokensForETH'
-      | 'swapTokensForExactETH'
-      | 'swapExactTokensForTokens',
-    args: readonly unknown[],
-  ) =>
-    encodeFunctionData({
-      abi: v2Abi,
-      functionName,
-      args: args as never,
-    });
-
-  it('swapExactETHForTokens: the ETH sent', () => {
-    const input = call('swapExactETHForTokens', [1n, [WETH, MEME], ME, 1n]);
-    expect(inkySwapWethValue(tx(INKYSWAP_V2_ROUTER, input, ETH / 3n))).toBe(
-      ETH / 3n,
-    );
+describe('Uniswap routers', () => {
+  it('reads swaps through either UniversalRouter, and no other contract', () => {
+    const input = V4_USDT0_TO_ETH;
+    expect(uniswapValue(tx(ROUTER, input))).not.toBeNull();
+    expect(uniswapValue(tx(ROUTER_2_1_2, input))).not.toBeNull();
+    expect(uniswapValue(tx(OTHER, input))).toBeNull();
   });
 
-  it('swapExactTokensForETH: the minimum ETH out', () => {
-    const input = call('swapExactTokensForETH', [
-      99n,
-      ETH / 5n,
-      [MEME, WETH],
-      ME,
-      1n,
-    ]);
-    expect(inkySwapWethValue(tx(INKYSWAP_V2_ROUTER, input))).toBe(ETH / 5n);
-  });
-
-  it('swapTokensForExactETH: the exact ETH out', () => {
-    const input = call('swapTokensForExactETH', [
-      ETH / 7n,
-      10n ** 30n,
-      [MEME, WETH],
-      ME,
-      1n,
-    ]);
-    expect(inkySwapWethValue(tx(INKYSWAP_V2_ROUTER, input))).toBe(ETH / 7n);
-  });
-
-  it('swapExactTokensForTokens: the WETH side if there is one', () => {
-    const fromWeth = call('swapExactTokensForTokens', [
-      ETH / 8n,
-      1n,
-      [WETH, MEME],
-      ME,
-      1n,
-    ]);
-    expect(inkySwapWethValue(tx(INKYSWAP_V2_ROUTER, fromWeth))).toBe(ETH / 8n);
-    const noWeth = call('swapExactTokensForTokens', [
-      ETH,
-      1n,
-      [MEME, OTHER],
-      ME,
-      1n,
-    ]);
-    expect(inkySwapWethValue(tx(INKYSWAP_V2_ROUTER, noWeth))).toBe(0n);
-  });
-
-  it('other router functions (adding liquidity) are not swaps', () => {
-    const input = encodeFunctionData({
-      abi: v2Abi,
-      functionName: 'addLiquidityETH',
-      args: [MEME, 1n, 1n, 1n, ME, 1n],
-    });
-    expect(inkySwapWethValue(tx(INKYSWAP_V2_ROUTER, input, ETH))).toBe(0n);
-  });
-
-  it('other contracts are ignored', () => {
-    const input = call('swapExactETHForTokens', [1n, [WETH, MEME], ME, 1n]);
-    expect(inkySwapWethValue(tx(OTHER, input, ETH))).toBe(0n);
+  it('ignores failed transactions', () => {
+    expect(uniswapValue(tx(ROUTER, V4_USDT0_TO_ETH, 0n, '1'))).toBeNull();
   });
 });
 
-describe('InkySwap V4 swaps', () => {
+describe('Uniswap V4 swaps', () => {
   const USDT0: Address = '0x0200C29006150606B650577BBE7B6248F58470c1';
   const NATIVE: Address = '0x0000000000000000000000000000000000000000';
   const SWAP_EXACT_IN_SINGLE = 0x06;
@@ -346,11 +316,10 @@ describe('InkySwap V4 swaps', () => {
         params,
       ],
     );
-  const router = (input: Hex, value = 0n) =>
-    tx(INKYSWAP_UNIVERSAL_ROUTER, input, value);
+  const router = (input: Hex, value = 0n) => tx(ROUTER, input, value);
 
   it('real USD₮0 -> ETH swap: counts the 5.066669 USD₮0 paid in', () => {
-    const value = inkySwapValue(router(V4_USDT0_TO_ETH));
+    const value = uniswapValue(router(V4_USDT0_TO_ETH));
     expect(value?.usdt0).toBe(5_066_669n);
     // And the guaranteed ETH out.
     expect(value?.weth).toBeGreaterThan(0n);
@@ -358,7 +327,7 @@ describe('InkySwap V4 swaps', () => {
 
   it('real ETH -> USD₮0 swap: the ETH sent and the minimum USD₮0 out', () => {
     expect(
-      inkySwapValue(router(V4_ETH_TO_USDT0, V4_ETH_TO_USDT0_VALUE)),
+      uniswapValue(router(V4_ETH_TO_USDT0, V4_ETH_TO_USDT0_VALUE)),
     ).toEqual({ weth: V4_ETH_TO_USDT0_VALUE, usdt0: 45_243n });
   });
 
@@ -373,7 +342,7 @@ describe('InkySwap V4 swaps', () => {
         ),
       ],
     );
-    expect(inkySwapValue(router(input))).toEqual({
+    expect(uniswapValue(router(input))).toEqual({
       weth: ETH / 500n,
       usdt0: 0n,
     });
@@ -390,7 +359,7 @@ describe('InkySwap V4 swaps', () => {
         ),
       ],
     );
-    expect(inkySwapValue(router(input))).toEqual({
+    expect(uniswapValue(router(input))).toEqual({
       weth: ETH / 1000n,
       usdt0: 7_000_000n,
     });
@@ -402,7 +371,7 @@ describe('InkySwap V4 swaps', () => {
       [V4_SWAP],
       [v4([SWAP_EXACT_OUT], [multi(USDT0, [MEME], 3_000_000n, ETH)])],
     );
-    expect(inkySwapValue(router(input))).toEqual({
+    expect(uniswapValue(router(input))).toEqual({
       weth: 0n,
       usdt0: 3_000_000n,
     });
@@ -413,16 +382,16 @@ describe('InkySwap V4 swaps', () => {
       [V4_SWAP],
       [v4([SWAP_EXACT_IN_SINGLE], [single(true, ETH, ETH, MEME, OTHER)])],
     );
-    expect(inkySwapValue(router(input))).toEqual({ weth: 0n, usdt0: 0n });
+    expect(uniswapValue(router(input))).toEqual({ weth: 0n, usdt0: 0n });
   });
 });
 
-describe('InkySwap USD₮0 on V2 paths', () => {
+describe('USD₮0 on V2 paths', () => {
   const USDT0: Address = '0x0200C29006150606B650577BBE7B6248F58470c1';
 
   it('USD₮0 -> WETH exact in: counts the USD₮0 paid in too', () => {
     const input = execute([V2_IN], [v2Input(6_000_000n, 1n, [USDT0, WETH])]);
-    expect(inkySwapValue(tx(INKYSWAP_UNIVERSAL_ROUTER, input))).toEqual({
+    expect(uniswapValue(tx(ROUTER, input))).toEqual({
       weth: 1n,
       usdt0: 6_000_000n,
     });

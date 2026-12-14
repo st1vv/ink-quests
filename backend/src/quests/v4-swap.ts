@@ -13,7 +13,14 @@ const SWAP_EXACT_OUT = 0x09;
 // Native ETH is currency address(0) in V4; it counts as WETH.
 const ETH = '0x0000000000000000000000000000000000000000';
 const WETH = '0x4200000000000000000000000000000000000006';
-const USDT0 = '0x0200c29006150606b650577bbe7b6248f58470c1';
+// Dollar stablecoins on Ink, all with 6 decimals, counted at $1 in a
+// swap's `usdt0` side: USD₮0, USDC and USDG (which the xStock pools trade
+// against). Lowercase.
+export const DOLLAR_STABLES = new Set([
+  '0x0200c29006150606b650577bbe7b6248f58470c1', // USD₮0
+  '0x2d270e6886d130d724215a266106e6832161eaed', // USDC
+  '0xe343167631d89b6ffc58b88d6b7fb0228795491d', // USDG
+]);
 
 const poolKey = {
   type: 'tuple',
@@ -70,7 +77,7 @@ const max = (a: bigint, b: bigint) => (a > b ? a : b);
 const addLeg = (value: SwapValue, currency: string, moved: bigint) => {
   const c = currency.toLowerCase();
   if (c === ETH || c === WETH) value.weth = max(value.weth, moved);
-  if (c === USDT0) value.usdt0 = max(value.usdt0, moved);
+  if (DOLLAR_STABLES.has(c)) value.usdt0 = max(value.usdt0, moved);
 };
 
 // Adds what a V4_SWAP command moved in WETH (or ETH) and USD₮0 to `value`,

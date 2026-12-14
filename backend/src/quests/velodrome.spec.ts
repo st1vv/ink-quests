@@ -169,7 +169,7 @@ describe('velodromeSwapValue', () => {
   });
 
   it('reads V4 swaps: USD₮0 paid into a V4 pool counts', () => {
-    // The same UniversalRouter V4 encoding as InkySwap's: a real
+    // The same UniversalRouter V4 encoding as Uniswap's: a real
     // 5.066669 USD₮0 -> ETH swap, sent to Velodrome's router here.
     expect(velodromeSwapValue(tx(V4_USDT0_TO_ETH))?.usdt0).toBe(5_066_669n);
   });

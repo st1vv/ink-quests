@@ -3,7 +3,7 @@ import { ink } from 'viem/chains';
 import type { ExplorerTokenTransfer, ExplorerTx } from './explorer.client';
 import type { CowOrder } from './cow.client';
 import type { RelayRequest } from './relay.client';
-import { inkySwapValue, type SwapValue } from './swap';
+import { uniswapValue, type SwapValue } from './swap';
 import type { StakingContract } from './nft-stake';
 import { velodromeSwapValue } from './velodrome';
 
@@ -56,20 +56,12 @@ export type RelayBridgeSpec = {
   minUsd: number;
 };
 
-// A successful swap on InkySwap (its UniversalRouter, V2 or V4 pools, or
-// its V2 router) worth at least `minUsd`, valued by its WETH side (oracle
-// price) or USD₮0 side ($1), whichever passes. See swap.ts.
-export type InkySwapSpec = {
-  type: 'inkyswap-swap';
-  minUsd: number;
-};
-
 // A successful swap through a DEX's router worth at least `minUsd`, valued
 // by its WETH side (oracle price) or USD₮0 side ($1), whichever passes. See
-// velodrome.ts for how its router's calldata is read.
+// velodrome.ts and swap.ts (Uniswap) for how each router's calldata is read.
 export type DexSwapSpec = {
   type: 'dex-swap';
-  dex: 'velodrome';
+  dex: 'velodrome' | 'uniswap';
   minUsd: number;
 };
 
@@ -124,6 +116,7 @@ export type TokenHolderSpec = {
 
 const SWAP_VALUE_OF = {
   velodrome: velodromeSwapValue,
+  uniswap: uniswapValue,
 };
 
 // Follow an X account. Not checked with X (its API charges per read and
@@ -186,7 +179,6 @@ export type VerifierSpec =
   | ContractCallSpec
   | NftHolderSpec
   | RelayBridgeSpec
-  | InkySwapSpec
   | DexSwapSpec
   | NadoPerpVolumeSpec
   | TokenBuySpec
@@ -217,6 +209,9 @@ const CALAMARI_ROUTERS: Address[] = [
   '0xDD6609FcE74BcD9093b0f1BED0d6Cb9F637FF798',
   '0x88B60D8d91457C297D50f3739481Db10c9097e5C',
 ];
+// Relay's solver on Ink (api.relay.link/chains, solverAddresses): a buy
+// paid on another chain arrives from it, not from a contract.
+const RELAY_SOLVER = '0xf70da97812cb96acdf810712aa562db8dfa3dbef';
 // The Deep's swap router (AegisRouterV1), see the deep-buy-* verifiers.
 const THE_DEEP_ROUTER: Address = '0xF1D885Bc797825a22Be65a6E2dC7184AdF24CC90';
 
@@ -319,7 +314,7 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
     },
   ],
 
-  'inkyswap-swap': [{ type: 'inkyswap-swap', minUsd: MIN_QUEST_USD }],
+  'uniswap-swap': [{ type: 'dex-swap', dex: 'uniswap', minUsd: MIN_QUEST_USD }],
   'velodrome-swap': [
     { type: 'dex-swap', dex: 'velodrome', minUsd: MIN_QUEST_USD },
   ],
@@ -731,9 +726,6 @@ const txMatches = async (
     if (!matchesCall(spec, tx)) return false;
     return !spec.minUsd || meetsMinimum(spec.minUsd, tx, priceOf);
   }
-  if (spec.type === 'inkyswap-swap') {
-    return swapWorthAtLeast(inkySwapValue(tx), spec.minUsd, priceOf);
-  }
   if (spec.type === 'dex-swap') {
     return swapWorthAtLeast(SWAP_VALUE_OF[spec.dex](tx), spec.minUsd, priceOf);
   }
@@ -859,7 +851,12 @@ export const findTokenBuy = async (
   const enough = spec.minUsd * PRICE_TOLERANCE;
   for (const t of transfers) {
     if (t.contractAddress.toLowerCase() !== token) continue;
-    if (!(await isContract(t.from as Address))) continue;
+    // From a contract (a pool, router or aggregator), or from Relay's
+    // solver, which fills cross-chain buys with a plain transfer.
+    const from = t.from.toLowerCase();
+    if (from !== RELAY_SOLVER && !(await isContract(t.from as Address))) {
+      continue;
+    }
     if (spec.via && !(await sentVia(t.hash))) continue;
     const amount = Number(formatUnits(BigInt(t.value), Number(t.tokenDecimal)));
     if (amount * usdPrice >= enough) return t.hash;
@@ -882,7 +879,6 @@ export const withMinUsd = (
         }
         if (
           spec.type === 'relay-bridge' ||
-          spec.type === 'inkyswap-swap' ||
           spec.type === 'dex-swap' ||
           spec.type === 'nado-perp-volume' ||
           spec.type === 'token-buy' ||
@@ -900,7 +896,6 @@ export const minUsdOf = (specs: VerifierSpec[]): number | null => {
     if (spec.type === 'contract-call' && spec.minUsd) return spec.minUsd.usd;
     if (
       spec.type === 'relay-bridge' ||
-      spec.type === 'inkyswap-swap' ||
       spec.type === 'dex-swap' ||
       spec.type === 'nado-perp-volume' ||
       spec.type === 'token-buy' ||
