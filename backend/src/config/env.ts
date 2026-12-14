@@ -20,6 +20,9 @@ const envSchema = z
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
     // Relay's public API, used to verify bridges to Ink.
     RELAY_API_URL: z.url().default('https://api.relay.link'),
+    // Relay API key (dashboard.relay.link), which its requests endpoints now
+    // need; without it the Relay bridge quest can't be checked.
+    RELAY_API_KEY: z.string().min(1).optional(),
     // The paid CheckIn contract on Ink (contracts/src/CheckIn.sol). Once set,
     // a check-in needs a paid transaction to it; without it check-ins are
     // free, e.g. for local development.

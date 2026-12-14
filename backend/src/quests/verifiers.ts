@@ -805,15 +805,46 @@ export const findMatchingTx = async (
 
 // The Ink transaction hash of a Relay request that completes the quest, or
 // null. The caller still confirms that transaction onchain.
+// Dollars a Relay request moved, from the currency it delivered (or sent):
+// ETH or WETH at `ethUsd`, a dollar stablecoin at $1, anything else 0, as
+// its value can't be told. Relay's API no longer gives a USD amount.
+const RELAY_ETH = new Set([
+  '0x0000000000000000000000000000000000000000',
+  NATIVE_ETH,
+  WETH.toLowerCase(),
+]);
+const RELAY_DOLLARS = new Set([
+  'USDC',
+  'USDC.E',
+  'USDT',
+  'USDT0',
+  'USD₮0',
+  'USDG',
+  'DAI',
+]);
+export const relayAmountUsd = (
+  received: RelayRequest['received'],
+  ethUsd: number,
+) => {
+  if (!received) return 0;
+  const amount = Number(
+    formatUnits(BigInt(received.amount), received.decimals),
+  );
+  if (RELAY_ETH.has(received.address.toLowerCase())) return amount * ethUsd;
+  if (RELAY_DOLLARS.has(received.symbol.toUpperCase())) return amount;
+  return 0;
+};
+
 export const matchingRelayBridge = (
   spec: RelayBridgeSpec,
   request: RelayRequest,
   user: string,
   since: Date,
+  ethUsd: number,
 ) => {
-  const origin = request.data?.inTxs?.[0]?.chainId;
-  const inkTx = request.data?.outTxs?.find((t) => t.chainId === ink.id);
-  const usd = Number(request.data?.metadata?.currencyIn?.amountUsd ?? 0);
+  const origin = request.inTxs[0]?.chainId;
+  const inkTx = request.outTxs.find((t) => t.chainId === ink.id);
+  const usd = relayAmountUsd(request.received, ethUsd);
   const ok =
     request.status === 'success' &&
     request.recipient?.toLowerCase() === user.toLowerCase() &&

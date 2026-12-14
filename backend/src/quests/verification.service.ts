@@ -200,9 +200,12 @@ export class VerificationService {
     since: Date,
   ) {
     const requests = await this.relay.requestsToInk(user, since);
+    if (!requests.length) return null;
+    // Relay gives no USD amount: what arrived is priced, ETH at the oracle.
+    const ethUsd = Number(formatUnits(await this.prices.usdPrice(WETH), 8));
     for (const request of requests) {
       for (const spec of specs) {
-        const txHash = matchingRelayBridge(spec, request, user, since);
+        const txHash = matchingRelayBridge(spec, request, user, since, ethUsd);
         if (txHash && (await this.succeededOnInk(txHash))) return txHash;
       }
     }

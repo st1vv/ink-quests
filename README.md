@@ -75,6 +75,7 @@ the quest catalog from `seed.ts` before the API starts (see `backend/Dockerfile`
    | `DATABASE_URL`     | `${{Postgres.DATABASE_URL}}` (reference to the database above)   |
    | `FRONTEND_ORIGIN`  | `https://inkquests.xyz`                                          |
    | `EXPLORER_API_KEY` | Blockscout PRO key (dev.blockscout.com)                          |
+   | `RELAY_API_KEY`    | Relay API key (dashboard.relay.link), for the Relay bridge quest |
    | `TRUST_PROXY_HOPS` | `1` (Railway's proxy), so rate limits see the client IP          |
    | `INK_RPC_URL`      | Recommended: a dedicated Ink RPC (the public one rate-limits)    |
    | `X_CLIENT_ID`      | X OAuth 2.0 app (developer.x.com), for linking X accounts        |

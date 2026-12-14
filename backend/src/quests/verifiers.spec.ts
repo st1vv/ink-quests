@@ -176,25 +176,58 @@ describe('relay-bridge-to-ink', () => {
   if (spec.type !== 'relay-bridge') throw new Error('unexpected spec type');
   const USER = '0x00000000000000000000000000000000000000Aa';
   const since = new Date('2026-09-28T00:00:00Z');
+  const ETH_USD = 2000;
+  // `usd` of USDC delivered on Ink.
   const request = (
     over: Partial<RelayRequest> = {},
     usd = '5',
     origin = 8453,
-  ) =>
-    ({
-      id: '0x1',
-      status: 'success',
-      user: USER,
-      recipient: USER,
-      createdAt: '2026-09-28T10:00:00Z',
-      data: {
-        inTxs: [{ chainId: origin, hash: '0xorigin' }],
-        outTxs: [{ chainId: 57073, hash: '0xinktx' }],
-        metadata: { currencyIn: { amountUsd: usd } },
+  ): RelayRequest => ({
+    id: '0x1',
+    status: 'success',
+    user: USER,
+    recipient: USER,
+    createdAt: '2026-09-28T10:00:00Z',
+    inTxs: [{ chainId: origin, hash: '0xorigin' }],
+    outTxs: [{ chainId: 57073, hash: '0xinktx' }],
+    received: {
+      address: '0x2d270e6886d130d724215a266106e6832161eaed',
+      symbol: 'USDC',
+      decimals: 6,
+      amount: String(Math.round(Number(usd) * 1e6)),
+    },
+    ...over,
+  });
+  const match = (r: RelayRequest) =>
+    matchingRelayBridge(spec, r, USER, since, ETH_USD);
+
+  it('prices ETH delivered at the oracle price', () => {
+    const eth = (wei: bigint) =>
+      request({
+        received: {
+          address: '0x0000000000000000000000000000000000000000',
+          symbol: 'ETH',
+          decimals: 18,
+          amount: wei.toString(),
+        },
+      });
+    // 0.0005 ETH at $2,000 is $1; 0.0004 ETH is $0.80.
+    expect(match(eth(500_000_000_000_000n))).toBe('0xinktx');
+    expect(match(eth(400_000_000_000_000n))).toBeNull();
+  });
+
+  it("rejects a token it can't price, and a request that says nothing", () => {
+    const meme = request({
+      received: {
+        address: '0x1111111111111111111111111111111111111111',
+        symbol: 'MEME',
+        decimals: 18,
+        amount: (10n ** 30n).toString(),
       },
-      ...over,
-    }) as RelayRequest;
-  const match = (r: RelayRequest) => matchingRelayBridge(spec, r, USER, since);
+    });
+    expect(match(meme)).toBeNull();
+    expect(match(request({ received: null }))).toBeNull();
+  });
 
   it('returns the Ink tx of a successful $1+ bridge to the user', () => {
     expect(match(request())).toBe('0xinktx');
