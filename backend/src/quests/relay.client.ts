@@ -121,7 +121,12 @@ export class RelayClient {
       headers: { 'x-api-key': this.apiKey },
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) throw new Error(`Relay API responded with ${res.status}`);
+    if (!res.ok) {
+      // Relay's message says why (a bad key, a bad parameter…); it never
+      // echoes the key.
+      const reason = (await res.text().catch(() => '')).slice(0, 300);
+      throw new Error(`Relay API responded with ${res.status}: ${reason}`);
+    }
 
     const body = (await res.json()) as { requests?: PublishedRequest[] };
     return (body.requests ?? []).map(toRequest);
