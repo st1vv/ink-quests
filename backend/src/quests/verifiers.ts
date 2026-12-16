@@ -464,6 +464,8 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   'x-follow-anitaoninkcto': [{ type: 'x-follow', handle: 'ANITAONINKCTO' }],
   'visit-anita-nfts': [{ type: 'visit' }],
   'visit-hookit': [{ type: 'visit' }],
+  'visit-otomate': [{ type: 'visit' }],
+  'x-follow-otomate-trade': [{ type: 'x-follow', handle: 'otomate_trade' }],
   'x-follow-hookitfun': [{ type: 'x-follow', handle: 'hookitfun' }],
   // Boinkerage (BOINKERAGE), 1,222 tokens; the ERC-721 OpenSea's
   // boinkeragenfts page lists.
@@ -508,6 +510,15 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   // ANITA itself, the CA anita.ink lists. 0x716d…453a, also passed around
   // as ANITA's address, is its Uniswap v2 pool with WETH (an LP token).
   // HOOKIT (HKT), Hookit's own token (a LaunchToken from its launchpad).
+  // Otomate's OTO; 500 is about what 5,000 HKT is for Hookit's campaign.
+  'hold-oto-500': [
+    {
+      type: 'token-holder',
+      token: '0x0e04Ca25B5cd15047946d89E21cBcDBaE43A323B', // OTO
+      decimals: 18,
+      minBalance: 500,
+    },
+  ],
   'hold-hookit-5k': [
     {
       type: 'token-holder',

@@ -274,6 +274,17 @@ const PARTNERS: SeedPartner[] = [
     rewardXp: 100,
     tags: ['Launchpad', 'Token'],
   },
+  {
+    slug: 'otomate',
+    title: 'Otomate',
+    description:
+      'A launchpad on Ink: launch a token with a companion NFT collection that earns a share of its trading fees.',
+    // Until this file is added the card shows its gradient fallback.
+    imageUrl: '/campaigns/otomate.webp',
+    websiteUrl: 'https://www.otomate.fun/',
+    rewardXp: 100,
+    tags: ['Launchpad', 'Token'],
+  },
 ];
 
 // Amount quests come in $1 / $5 / $10 variants (or the quest's own
@@ -1570,6 +1581,53 @@ const QUESTS: SeedQuest[] = [
     slug: 'hookit-complete-daily-quest',
     kind: 'partner',
     partner: 'hookit',
+    title: 'Complete any daily quest',
+    description: "Finish any of today's daily quests on the home page.",
+    actionUrl: '/',
+    points: 0,
+    sortOrder: 4,
+    verifier: 'any-daily-quest',
+  },
+  // Otomate
+  {
+    slug: 'otomate-explore-launchpad',
+    kind: 'partner',
+    partner: 'otomate',
+    title: 'Explore Otomate',
+    description:
+      'Open the Otomate launchpad and browse the tokens and NFT collections launching on Ink.',
+    actionUrl: 'https://www.otomate.fun/',
+    points: 0,
+    sortOrder: 1,
+    verifier: 'visit-otomate',
+  },
+  {
+    slug: 'otomate-follow-otomate-trade',
+    kind: 'partner',
+    partner: 'otomate',
+    title: 'Follow @otomate_trade on X',
+    description: 'Follow Otomate on X for new launches and news.',
+    actionUrl: 'https://x.com/intent/follow?screen_name=otomate_trade',
+    points: 0,
+    sortOrder: 2,
+    verifier: 'x-follow-otomate-trade',
+  },
+  {
+    slug: 'otomate-hold-500-oto',
+    kind: 'partner',
+    partner: 'otomate',
+    title: 'Hold 500 OTO',
+    description: 'Hold at least 500 OTO, the Otomate token, in your wallet.',
+    actionUrl:
+      'https://www.otomate.fun/swap?network=ink&token=0x0e04ca25b5cd15047946d89e21cbcdbae43a323b',
+    points: 0,
+    sortOrder: 3,
+    verifier: 'hold-oto-500',
+  },
+  {
+    slug: 'otomate-complete-daily-quest',
+    kind: 'partner',
+    partner: 'otomate',
     title: 'Complete any daily quest',
     description: "Finish any of today's daily quests on the home page.",
     actionUrl: '/',
