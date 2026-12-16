@@ -465,6 +465,7 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   'visit-anita-nfts': [{ type: 'visit' }],
   'visit-hookit': [{ type: 'visit' }],
   'visit-otomate': [{ type: 'visit' }],
+  'visit-otomate-nfts': [{ type: 'visit' }],
   'x-follow-otomate-trade': [{ type: 'x-follow', handle: 'otomate_trade' }],
   'x-follow-hookitfun': [{ type: 'x-follow', handle: 'hookitfun' }],
   // Boinkerage (BOINKERAGE), 1,222 tokens; the ERC-721 OpenSea's

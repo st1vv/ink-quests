@@ -283,7 +283,7 @@ const PARTNERS: SeedPartner[] = [
     imageUrl: '/campaigns/otomate.webp',
     websiteUrl: 'https://www.otomate.fun/',
     rewardXp: 100,
-    tags: ['Launchpad', 'Token'],
+    tags: ['Launchpad', 'Token', 'NFT'],
   },
 ];
 
@@ -1625,6 +1625,17 @@ const QUESTS: SeedQuest[] = [
     verifier: 'hold-oto-500',
   },
   {
+    slug: 'otomate-explore-nfts',
+    kind: 'partner',
+    partner: 'otomate',
+    title: 'Explore 404 Machine NFTs',
+    description: "Open 404 Machine, Otomate's NFT collection, on OpenSea.",
+    actionUrl: 'https://opensea.io/collection/404-machine',
+    points: 0,
+    sortOrder: 4,
+    verifier: 'visit-otomate-nfts',
+  },
+  {
     slug: 'otomate-complete-daily-quest',
     kind: 'partner',
     partner: 'otomate',
@@ -1632,7 +1643,7 @@ const QUESTS: SeedQuest[] = [
     description: "Finish any of today's daily quests on the home page.",
     actionUrl: '/',
     points: 0,
-    sortOrder: 4,
+    sortOrder: 5,
     verifier: 'any-daily-quest',
   },
 ];
