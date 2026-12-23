@@ -17,7 +17,7 @@ npm run dev       # build and start postgres, backend and frontend
 npm run db:seed   # first run only: fill the quest catalog
 ```
 
-- Frontend: http://localhost:5173
+- Frontend: http://localhost:5174
 - Backend: http://localhost:3000 (`/health` checks the DB connection)
 - Postgres: `localhost:5432`, user / password / db `inkquests`
 

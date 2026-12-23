@@ -37,8 +37,7 @@ type QuestTag =
   | 'Perp DEX'
   | 'Social'
   | 'Token'
-  | 'xStocks'
-  | 'Launchpad';
+  | 'xStocks';
 
 type SeedQuest = Omit<
   typeof quests.$inferInsert,
@@ -61,6 +60,10 @@ const REFERRAL_NOTE = 'The link includes our InkQuests referral.';
 // pools hold the token, and takes ETH from other chains too.
 const relayBuyUrl = (token: string) =>
   `https://relay.link/bridge/ink?fromChainId=57073&fromCurrency=0x0000000000000000000000000000000000000000&toCurrency=${token}`;
+
+// A token's page on Sentry, with our referral code.
+const sentryTokenUrl = (token: string) =>
+  `https://www.sentry.trading/desktop/v2/tokens?chain=ink&token=${token}&ref=INKQUESTS`;
 
 // Tydro's ETH (WETH) market, where ETH supply quests point.
 const TYDRO_WETH_URL =
@@ -285,6 +288,28 @@ const PARTNERS: SeedPartner[] = [
     rewardXp: 100,
     tags: ['Launchpad', 'Token', 'NFT'],
   },
+  {
+    slug: 'bloop',
+    title: 'Bloop',
+    description:
+      'A token and an NFT in one on Ink: hold 1,000,000 BLOOP and a line-art creature from the deep forms in your wallet.',
+
+    imageUrl: '/campaigns/bloop.webp',
+    websiteUrl: 'https://www.bloopink.fun/',
+    rewardXp: 100,
+    tags: ['Token', 'NFT'],
+  },
+  {
+    slug: 'wired',
+    title: 'Wired',
+    description:
+      'An independent collection of 999 animated cats on Ink, with its own WIRED token.',
+    // Until this file is added the card shows its gradient fallback.
+    imageUrl: '/campaigns/wired.webp',
+    websiteUrl: 'https://www.wired.art/',
+    rewardXp: 100,
+    tags: ['NFT', 'Token'],
+  },
 ];
 
 // Amount quests come in $1 / $5 / $10 variants (or the quest's own
@@ -304,6 +329,9 @@ const tiered = (quest: {
   verifier: string;
   tags: QuestTag[];
   tiers?: number[];
+  // A group shared with other quests, so the rotation picks one of them a
+  // day; by default the quest's tiers are a group of their own.
+  group?: string;
 }): SeedQuest[] =>
   (quest.tiers ?? AMOUNT_TIERS).map((usd, i) => ({
     slug: i === 0 ? quest.slug : `${quest.slug}-${usd}usd`,
@@ -315,7 +343,7 @@ const tiered = (quest: {
     sortOrder: quest.sortOrder,
     verifier: quest.verifier,
     minUsd: usd,
-    groupKey: quest.slug,
+    groupKey: quest.group ?? quest.slug,
     tags: quest.tags,
   }));
 
@@ -559,9 +587,50 @@ const QUESTS: SeedQuest[] = [
     points: 30,
     sortOrder: 13,
     verifier: 'buy-oto',
-    tags: ['Token', 'Launchpad'],
+    tags: ['Token'],
     tiers: [1, 2, 3],
+    // With HKT's: one launchpad token buy a day.
+    group: 'daily-buy-launchpad-token',
   }),
+  // Token buys on Sentry, linked with our referral: one group, so at most
+  // one of them a day. Any buy counts (see buy-bloop, buy-wired,
+  // buy-quotron, buy-sentry).
+  ...[
+    {
+      symbol: 'BLOOP',
+      token: '0xbff795017ea6f7fbb2cc30cba4a22d123901ef79',
+      about: 'the token that forms BLOOP creatures',
+    },
+    {
+      symbol: 'WIRED',
+      token: '0xC7d264d906B488ef6660005af5450c979F58006c',
+      about: 'the token of the WIRED cats',
+    },
+    {
+      symbol: 'QUOTRON',
+      token: '0xfe858a0Dd13DB45Cc11E89902B44e139865e2012',
+      about: 'the Quotrons token',
+    },
+    {
+      symbol: 'SENTRY',
+      token: '0x33Fff28D963ecD1aF7BFcfFD271B688a137D46B8',
+      about: "Sentry's own token",
+    },
+  ].flatMap(({ symbol, token, about }) =>
+    tiered({
+      slug: `daily-buy-${symbol.toLowerCase()}`,
+      title: (usd) => `Buy $${usd} of ${symbol} on Sentry`,
+      description: (usd) =>
+        `Buy at least $${usd} of ${symbol}, ${about}, on Sentry or any DEX to complete this daily quest. ${REFERRAL_NOTE}`,
+      actionUrl: sentryTokenUrl(token),
+      points: 30,
+      sortOrder: 13,
+      verifier: `buy-${symbol.toLowerCase()}`,
+      tags: ['Token'],
+      tiers: [1, 2, 3],
+      group: 'daily-buy-sentry',
+    }),
+  ),
   // Any buy of HKT counts (see buy-hkt); the link is its page on Hookit.
   ...tiered({
     slug: 'daily-buy-hkt',
@@ -573,8 +642,9 @@ const QUESTS: SeedQuest[] = [
     points: 30,
     sortOrder: 13,
     verifier: 'buy-hkt',
-    tags: ['Token', 'Launchpad'],
+    tags: ['Token'],
     tiers: [1, 2, 3],
+    group: 'daily-buy-launchpad-token',
   }),
   // Buy a community token: one group, so at most one of them a day.
   ...[
@@ -687,8 +757,8 @@ const QUESTS: SeedQuest[] = [
     kind: 'daily',
     title: 'Hold an AuraNode',
     description:
-      'Hold at least one AuraNode in your wallet to claim this daily reward. No AuraNode yet? Buy one on OpenSea.',
-    actionUrl: 'https://opensea.io/collection/auranodes/overview',
+      'Hold at least one AuraNode in your wallet to claim this daily reward.',
+    actionUrl: 'https://opensea.io/collection/auranodes',
     points: 50,
     sortOrder: 15,
     verifier: 'hold-auranodes',
@@ -699,11 +769,23 @@ const QUESTS: SeedQuest[] = [
     kind: 'daily',
     title: 'Hold a Boinkerage NFT',
     description:
-      'Hold at least one Boinkerage NFT in your wallet to claim this daily reward. No Boinkerage yet? Buy one on OpenSea.',
+      'Hold at least one Boinkerage NFT in your wallet to claim this daily reward.',
     actionUrl: 'https://opensea.io/collection/boinkeragenfts',
     points: 50,
     sortOrder: 16,
     verifier: 'hold-boinkerage',
+    tags: ['NFT'],
+  },
+  {
+    slug: 'daily-hold-fresh-ink',
+    kind: 'daily',
+    title: 'Hold Fresh Ink NFT',
+    description:
+      'Hold at least one Fresh Ink NFT, a collaboration between OpenSea and Ink, in your wallet to claim this daily reward.',
+    actionUrl: 'https://opensea.io/collection/fresh-ink-opensea-x-ink',
+    points: 30,
+    sortOrder: 17,
+    verifier: 'hold-fresh-ink',
     tags: ['NFT'],
   },
   // Campaigns (partner quests): one-time tasks grouped under a partner,
@@ -1344,9 +1426,8 @@ const QUESTS: SeedQuest[] = [
     kind: 'partner',
     partner: 'auranodes',
     title: 'Hold an AuraNode',
-    description:
-      'Hold at least one AuraNode in your wallet. No AuraNode yet? Buy one on OpenSea.',
-    actionUrl: 'https://opensea.io/collection/auranodes/overview',
+    description: 'Hold at least one AuraNode in your wallet.',
+    actionUrl: 'https://opensea.io/collection/auranodes',
     points: 0,
     sortOrder: 1,
     verifier: 'hold-auranodes',
@@ -1393,8 +1474,7 @@ const QUESTS: SeedQuest[] = [
     kind: 'partner',
     partner: 'thinkers',
     title: 'Hold a Thinker',
-    description:
-      'Hold at least one Thinker NFT in your wallet. No Thinker yet? Buy one on OpenSea.',
+    description: 'Hold at least one Thinker NFT in your wallet.',
     actionUrl: 'https://opensea.io/collection/thinkers_',
     points: 0,
     sortOrder: 1,
@@ -1440,8 +1520,7 @@ const QUESTS: SeedQuest[] = [
     kind: 'partner',
     partner: 'boinkerage',
     title: 'Hold a Boinkerage NFT',
-    description:
-      'Hold at least one Boinkerage NFT in your wallet. No Boinkerage yet? Buy one on OpenSea.',
+    description: 'Hold at least one Boinkerage NFT in your wallet.',
     actionUrl: 'https://opensea.io/collection/boinkeragenfts',
     points: 0,
     sortOrder: 1,
@@ -1646,6 +1725,119 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 5,
     verifier: 'any-daily-quest',
   },
+  // BLOOP
+  {
+    slug: 'bloop-explore-site',
+    kind: 'partner',
+    partner: 'bloop',
+    title: 'Explore Bloop',
+    description: 'Open the Bloop website and meet the creatures from the deep.',
+    actionUrl: 'https://www.bloopink.fun/',
+    points: 0,
+    sortOrder: 1,
+    verifier: 'visit-bloop',
+  },
+  {
+    slug: 'bloop-follow-bloophq',
+    kind: 'partner',
+    partner: 'bloop',
+    title: 'Follow @BLOOPhq on X',
+    description: 'Follow Bloop on X for news and updates.',
+    actionUrl: 'https://x.com/intent/follow?screen_name=BLOOPhq',
+    points: 0,
+    sortOrder: 2,
+    verifier: 'x-follow-bloophq',
+  },
+  {
+    slug: 'bloop-buy-1-bloop',
+    kind: 'partner',
+    partner: 'bloop',
+    title: 'Buy $1 of BLOOP',
+    description: `Buy at least $1 of BLOOP on Ink, on Sentry or any DEX. ${REFERRAL_NOTE}`,
+    actionUrl: sentryTokenUrl('0xbff795017ea6f7fbb2cc30cba4a22d123901ef79'),
+    points: 0,
+    sortOrder: 3,
+    verifier: 'buy-bloop',
+  },
+  {
+    slug: 'bloop-hold-nft',
+    kind: 'partner',
+    partner: 'bloop',
+    title: 'Hold a Bloop NFT',
+    description:
+      'Hold at least one Bloop creature in your wallet. One forms when you hold 1,000,000 BLOOP.',
+    actionUrl: 'https://www.bloopink.fun/app',
+    points: 0,
+    sortOrder: 4,
+    verifier: 'hold-bloop-nft',
+  },
+  {
+    slug: 'bloop-complete-daily-quest',
+    kind: 'partner',
+    partner: 'bloop',
+    title: 'Complete any daily quest',
+    description: "Finish any of today's daily quests on the home page.",
+    actionUrl: '/',
+    points: 0,
+    sortOrder: 5,
+    verifier: 'any-daily-quest',
+  },
+  // WIRED
+  {
+    slug: 'wired-explore-site',
+    kind: 'partner',
+    partner: 'wired',
+    title: 'Explore Wired',
+    description: 'Open the Wired website and plug in.',
+    actionUrl: 'https://www.wired.art/',
+    points: 0,
+    sortOrder: 1,
+    verifier: 'visit-wired',
+  },
+  {
+    slug: 'wired-follow-wiredonink',
+    kind: 'partner',
+    partner: 'wired',
+    title: 'Follow @WiredonInk on X',
+    description: 'Follow Wired on X for news and updates.',
+    actionUrl: 'https://x.com/intent/follow?screen_name=WiredonInk',
+    points: 0,
+    sortOrder: 2,
+    verifier: 'x-follow-wiredonink',
+  },
+  {
+    slug: 'wired-buy-1-wired',
+    kind: 'partner',
+    partner: 'wired',
+    title: 'Buy $1 of WIRED',
+    description: `Buy at least $1 of WIRED on Ink, on Sentry or any DEX. ${REFERRAL_NOTE}`,
+    actionUrl: sentryTokenUrl('0xC7d264d906B488ef6660005af5450c979F58006c'),
+    points: 0,
+    sortOrder: 3,
+    verifier: 'buy-wired',
+  },
+  {
+    slug: 'wired-hold-nft',
+    kind: 'partner',
+    partner: 'wired',
+    title: 'Hold a Wired NFT',
+    description: 'Hold at least one Wired cat in your wallet.',
+    actionUrl: 'https://opensea.io/collection/wiredonink',
+    points: 0,
+    sortOrder: 4,
+    verifier: 'hold-wired-nft',
+  },
+  {
+    slug: 'wired-complete-daily-quest',
+    kind: 'partner',
+    partner: 'wired',
+    title: 'Complete any daily quest',
+    description: "Finish any of today's daily quests on the home page.",
+    actionUrl: '/',
+    points: 0,
+    sortOrder: 5,
+    verifier: 'any-daily-quest',
+  },
 ];
 
 type SeedChallenge = Omit<typeof challenges.$inferInsert, 'id' | 'createdAt'>;
@@ -1711,7 +1903,7 @@ const CHALLENGES: SeedChallenge[] = [
     endsAt: new Date('2026-11-30T00:00:00Z'),
     places: 11,
     prize: '1 AuraNode',
-    prizeUrl: 'https://opensea.io/collection/auranodes/overview',
+    prizeUrl: 'https://opensea.io/collection/auranodes',
     postUrl:
       'https://x.com/inkquests/status/2123779861042839784?a=edoDqSg56eA2NrJmAVY&s=20',
     // Same prize for every place; the picture is

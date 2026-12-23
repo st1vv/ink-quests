@@ -410,6 +410,61 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   // and buys through Hookit's app and elsewhere look alike: any buy counts,
   // valued at its explorer price. Its holder drop vault pays holders small
   // shares of HKT, which aren't buys.
+  // The NFT sides of BLOOP and WIRED: separate ERC-721s each token points
+  // at with collection() (both tokens come from the same launchpad
+  // implementation, 0xe2f8…8806). A BLOOP forms for every 1,000,000 BLOOP
+  // held; WIRED has 999 cats.
+  // BLOOP and WIRED have no explorer price, so a buy is valued by the ETH
+  // (or stablecoins) the user paid in it. Any DEX counts.
+  'buy-bloop': [
+    {
+      type: 'token-buy',
+      token: '0xbff795017Ea6F7FBB2Cc30cba4A22D123901EF79', // BLOOP
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
+  'buy-wired': [
+    {
+      type: 'token-buy',
+      token: '0xC7d264d906B488ef6660005af5450c979F58006c', // WIRED
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
+  // Fresh INK, the OpenSea x Ink collaboration (an open-edition ERC-721).
+  'hold-fresh-ink': [
+    {
+      type: 'nft-holder',
+      contract: '0x92808d029fDEaAeb589305E280Dd0E6A10BfD016',
+    },
+  ],
+  // QUOTRON bought anywhere (the Sentry daily), unlike calamari-buy-quotron;
+  // and Sentry's own SENTRY. Valued like BLOOP and WIRED.
+  'buy-quotron': [
+    {
+      type: 'token-buy',
+      token: '0xfe858a0Dd13DB45Cc11E89902B44e139865e2012', // QUOTRON
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
+  'buy-sentry': [
+    {
+      type: 'token-buy',
+      token: '0x33Fff28D963ecD1aF7BFcfFD271B688a137D46B8', // SENTRY
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
+  'hold-bloop-nft': [
+    {
+      type: 'nft-holder',
+      contract: '0xe1B5b19214d27999fEa3082E6a3d00A1D39fcAC1', // BLOOP
+    },
+  ],
+  'hold-wired-nft': [
+    {
+      type: 'nft-holder',
+      contract: '0x7c701C0148E0e965065AA05E008AC9341E6eFC6c', // WIRED
+    },
+  ],
   'buy-hkt': [
     {
       type: 'token-buy',
@@ -466,6 +521,10 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   'visit-hookit': [{ type: 'visit' }],
   'visit-otomate': [{ type: 'visit' }],
   'visit-otomate-nfts': [{ type: 'visit' }],
+  'visit-bloop': [{ type: 'visit' }],
+  'x-follow-bloophq': [{ type: 'x-follow', handle: 'BLOOPhq' }],
+  'visit-wired': [{ type: 'visit' }],
+  'x-follow-wiredonink': [{ type: 'x-follow', handle: 'WiredonInk' }],
   'x-follow-otomate-trade': [{ type: 'x-follow', handle: 'otomate_trade' }],
   'x-follow-hookitfun': [{ type: 'x-follow', handle: 'hookitfun' }],
   // Boinkerage (BOINKERAGE), 1,222 tokens; the ERC-721 OpenSea's

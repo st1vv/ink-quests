@@ -8,7 +8,7 @@ import {
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Address } from 'viem';
 import type { AuthUser } from '../auth/auth.service';
 import { DailyScheduleService } from '../catalog/daily-schedule.service';
@@ -19,7 +19,13 @@ import type { Database } from '../database/client';
 import { DB } from '../database/database.module';
 import { questCompletions, quests } from '../database/schema';
 import { ReferralsService } from '../referrals/referrals.service';
-import { ONE_TIME_PERIOD, questPeriod, startOfUtcDay, utcDay } from './period';
+import {
+  isTodaysPeriod,
+  ONE_TIME_PERIOD,
+  questPeriod,
+  startOfUtcDay,
+  utcDay,
+} from './period';
 import { VerificationService, type Verification } from './verification.service';
 import {
   isOffchain,
@@ -172,9 +178,9 @@ export class QuestsService {
       );
     }
     const dailyDone = spec.every((s) => s.type === 'daily-quest-done');
-    if (dailyDone && !(await this.hasDoneADailyQuest(user.id))) {
+    if (dailyDone && !(await this.hasDoneADailyQuestToday(user.id, now))) {
       throw new UnprocessableEntityException(
-        'Complete any daily quest first, then come back to claim',
+        "Complete any of today's daily quests first, then come back to claim",
       );
     }
     // Opening a page has nothing to check.
@@ -352,13 +358,18 @@ export class QuestsService {
     return Boolean(row);
   }
 
-  private async hasDoneADailyQuest(userId: number) {
+  // A daily quest completed today (UTC): daily completions count for the UTC
+  // day in their period. An older one doesn't count, so a campaign's "any
+  // daily quest" task asks for a fresh one.
+  private async hasDoneADailyQuestToday(userId: number, now: Date) {
+    // The latest day the user completed a daily quest on.
     const [row] = await this.db
-      .select({ id: questCompletions.id })
+      .select({ period: questCompletions.period })
       .from(questCompletions)
       .innerJoin(quests, eq(quests.id, questCompletions.questId))
       .where(and(eq(questCompletions.userId, userId), eq(quests.kind, 'daily')))
+      .orderBy(desc(questCompletions.period))
       .limit(1);
-    return Boolean(row);
+    return isTodaysPeriod(row?.period ?? null, now);
   }
 }

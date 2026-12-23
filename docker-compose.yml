@@ -28,7 +28,7 @@ services:
     environment:
       PORT: 3000
       DATABASE_URL: postgres://inkquests:inkquests@postgres:5432/inkquests
-      FRONTEND_ORIGIN: http://localhost:5173
+      FRONTEND_ORIGIN: http://localhost:5174
       # File change events from a Windows/macOS host don't reach the
       # container, so the TypeScript watcher has to poll.
       TSC_WATCHFILE: DynamicPriorityPolling
@@ -51,7 +51,7 @@ services:
     environment:
       WATCH_POLLING: 'true'
     ports:
-      - '5173:5173'
+      - '5174:5173'
     volumes:
       - ./frontend:/app
       - frontend-node-modules:/app/node_modules
