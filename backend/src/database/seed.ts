@@ -1910,6 +1910,21 @@ const CHALLENGES: SeedChallenge[] = [
     // frontend/public/challenges/challenge-4-auranodes.png.
     prizeItems: null,
   },
+  {
+    slug: 'challenge-5-gtd-auranodes',
+    title: 'Leaderboard Challenge #5',
+    // Dec 28 00:00 UTC through the Jan 3 23:59 UTC snapshot.
+    startsAt: new Date('2026-12-28T00:00:00Z'),
+    endsAt: new Date('2027-01-04T00:00:00Z'),
+    places: 10,
+    prize: 'InkQuests GTD + 1 AuraNode NFT',
+    prizeUrl: 'https://opensea.io/collection/auranodes',
+    // The announcement on X; set once it's posted.
+    postUrl: null,
+    // Same prize for every place; the picture, once added, is
+    // frontend/public/challenges/challenge-5-gtd-auranodes.png.
+    prizeItems: null,
+  },
 ];
 
 // Fail before touching the DB instead of half-applying a broken catalog.

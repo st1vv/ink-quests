@@ -25,9 +25,10 @@ type StandingRow = {
 
 // Everything that scores in a challenge, as (user_id, points, at): daily
 // quest completions (the "like & repost" quest included), check-ins with
-// their streak bonus, and each referrer's first CHALLENGE_REFERRAL_LIMIT
-// referral rewards, all made between startsAt (inclusive) and endsAt
-// (exclusive). Partner quests don't count.
+// their streak bonus, weekly missions claimed, and each referrer's first
+// CHALLENGE_REFERRAL_LIMIT referral rewards, all made between startsAt
+// (inclusive) and endsAt (exclusive). Partner quests don't count. Weekly
+// missions started after challenge #4 ended, so earlier boards don't move.
 const activity = (c: Challenge) => sql`
   select c.user_id, c.points, c.completed_at as at
   from quest_completions c
@@ -37,6 +38,10 @@ const activity = (c: Challenge) => sql`
   union all
   select user_id, points + bonus_points, created_at
   from check_ins
+  where created_at >= ${c.startsAt} and created_at < ${c.endsAt}
+  union all
+  select user_id, points, created_at
+  from weekly_mission_claims
   where created_at >= ${c.startsAt} and created_at < ${c.endsAt}
   union all
   select referrer_id, points, created_at

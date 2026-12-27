@@ -245,7 +245,7 @@ A challenge has its own leaderboard. Challenges are set by hand in `CHALLENGES` 
 upserted by slug on every seed. Prizes are handed out by hand from the final standings.
 
 - Score: XP earned between `startsAt` and `endsAt` from daily quests (the "like & repost" quest
-  included), check-ins with their streak bonus, and each player's first 5 referral rewards
+  included), check-ins with their streak bonus, weekly missions claimed, and each player's first 5 referral rewards
   (`CHALLENGE_REFERRAL_LIMIT`). Partner quests don't count. Total XP and the global leaderboard
   are unaffected; referrals past the limit still pay XP.
 - Who takes part: wallets with a linked X account once X linking is set up (`X_CLIENT_*`),

@@ -13,6 +13,7 @@ export const RulesCard = ({ challenge }: { challenge: Challenge }) => (
         <Rule counts>Daily quests</Rule>
         <Rule counts>Daily check-ins</Rule>
         <Rule counts>Daily like &amp; repost on X</Rule>
+        <Rule counts>Weekly missions</Rule>
         <Rule counts>
           Up to {challenge.referralLimit} friends you invite during the
           challenge
