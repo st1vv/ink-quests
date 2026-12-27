@@ -4,6 +4,7 @@ import { ConnectWallet } from "@/app/layout/connect-wallet";
 import logoUrl from "@/img/logo.svg";
 import {
   HomeIcon,
+  ImageIcon,
   QuestsIcon,
   TrophyIcon,
   UserIcon,
@@ -28,6 +29,12 @@ const NAVIGATION_ITEMS = [
     label: "Leaderboard",
     link: "/leaderboard",
     icon: TrophyIcon,
+  },
+  {
+    id: "nfts",
+    label: "NFTs",
+    link: "/nfts",
+    icon: ImageIcon,
   },
   {
     id: "profile",
