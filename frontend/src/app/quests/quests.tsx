@@ -268,16 +268,24 @@ const CampaignCard = ({
   campaign: CampaignSummary;
   completed: boolean;
 }) => (
+  // No shadow: hovering lifts the card above its neighbours, and the shadow
+  // would darken the row below.
   <Link
     to={`/quests/${campaign.slug}`}
-    className="group flex h-full flex-col overflow-hidden rounded-[32px] border border-white/10 bg-white/5 shadow-2xl shadow-black/40 transition duration-300 hover:-translate-y-1 hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-light"
+    className="group flex h-full flex-col overflow-hidden rounded-[32px] border border-white/10 bg-white/5 transition duration-300 hover:-translate-y-1 hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-light"
   >
-    <div className="aspect-[3/1] w-full overflow-hidden border-b border-white/10">
+    <div className="relative aspect-[3/1] w-full overflow-hidden border-b border-white/10">
       <CampaignCover
         src={campaign.imageUrl}
         title={campaign.title}
         className="transition duration-500 group-hover:scale-105"
       />
+      {campaign.isNew && !completed && (
+        // The light rim sets it apart on purple covers.
+        <span className="absolute left-4 top-4 rounded-full border border-white/40 bg-ink px-3 py-1 text-xs font-semibold text-white">
+          New
+        </span>
+      )}
     </div>
 
     <div className="flex flex-1 flex-col p-6 md:p-8">

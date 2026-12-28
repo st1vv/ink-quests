@@ -37,7 +37,11 @@ export type Partner = {
 };
 
 // Campaign card on the Quests page.
-export type CampaignSummary = Partner & { tasks: number };
+export type CampaignSummary = Partner & {
+  tasks: number;
+  // Added in the last few days; marked on its card.
+  isNew: boolean;
+};
 
 // The catalog changes only on a seed run, so there's no need to refetch
 // it every time a window regains focus.

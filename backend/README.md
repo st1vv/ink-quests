@@ -297,7 +297,7 @@ X tasks can't be farmed across wallets. `GET /me/x` → `{ available, username }
 
 The Quests page lists campaigns: partners (`PARTNERS` in `seed.ts`) with one-time tasks, which are
 `kind: 'partner'` quests with `partner: '<slug>'`. `GET /partners` returns only partners with active
-tasks, plus `tasks` and `rewardXp`; `GET /partners/:slug` returns the tasks with a `type` for the UI
+tasks, plus `tasks`, `rewardXp` and `isNew` (added in the last 7 days); `GET /partners/:slug` returns the tasks with a `type` for the UI
 (`x-follow`, `nft-holder`, `daily-quest`, `onchain`). A task uses any verifier; two are campaign
 specific:
 

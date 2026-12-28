@@ -525,6 +525,35 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   'x-follow-bloophq': [{ type: 'x-follow', handle: 'BLOOPhq' }],
   'visit-wired': [{ type: 'visit' }],
   'x-follow-wiredonink': [{ type: 'x-follow', handle: 'WiredonInk' }],
+  'visit-daily-ink': [{ type: 'visit' }],
+  'x-follow-thedailyinknft': [{ type: 'x-follow', handle: 'thedailyinknft' }],
+  // Minting a paper on TheDailyInk, the ERC-1155 the site mints from. Each
+  // daily paper and weekly comic is a new token id, so any id counts. Its
+  // Project papers (papers.html) are a separate collection and count too.
+  'mint-daily-ink': [
+    {
+      type: 'contract-call',
+      contracts: ['0x8E7A31f3cAcc87720141a42ae8FFb1eaEEa82b76'],
+      methods: ['0xe7d3fe6b'], // mint(uint256,uint256,address)
+    },
+    // PaperSeries, which the site mints Project papers through.
+    {
+      type: 'contract-call',
+      contracts: ['0xAC7e82095f058C8048149BAedA40c5C4E2e1644A'],
+      methods: [
+        '0xfbaf36c3', // mintPapers(uint256,uint256[],uint256[],address)
+        '0x952b16cc', // mintPack(uint256,uint256,uint256,address)
+        '0x139089ba', // mintSet(uint256,uint256,address)
+        '0xd596fdad', // finish(uint256,uint256), the rest of a pack or set
+      ],
+    },
+    // DailyInkProjects, the Project papers collection itself.
+    {
+      type: 'contract-call',
+      contracts: ['0x4658b436B0beED73E6eb9F229B7c05345F3AF260'],
+      methods: ['0xe7d3fe6b'], // mint(uint256,uint256,address)
+    },
+  ],
   'x-follow-otomate-trade': [{ type: 'x-follow', handle: 'otomate_trade' }],
   'x-follow-hookitfun': [{ type: 'x-follow', handle: 'hookitfun' }],
   // Boinkerage (BOINKERAGE), 1,222 tokens; the ERC-721 OpenSea's

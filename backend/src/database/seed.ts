@@ -310,6 +310,16 @@ const PARTNERS: SeedPartner[] = [
     rewardXp: 100,
     tags: ['NFT', 'Token'],
   },
+  {
+    slug: 'daily-ink',
+    title: 'The Daily Ink',
+    description:
+      'The Ink community chat, printed as a newspaper every day. Comics on Fridays.',
+    imageUrl: '/campaigns/daily-ink.webp',
+    websiteUrl: 'https://www.thedailynft.ink/',
+    rewardXp: 100,
+    tags: ['NFT'],
+  },
 ];
 
 // Amount quests come in $1 / $5 / $10 variants (or the quest's own
@@ -1836,6 +1846,52 @@ const QUESTS: SeedQuest[] = [
     actionUrl: '/',
     points: 0,
     sortOrder: 5,
+    verifier: 'any-daily-quest',
+  },
+  // The Daily Ink
+  {
+    slug: 'daily-ink-explore-site',
+    kind: 'partner',
+    partner: 'daily-ink',
+    title: 'Read The Daily Ink',
+    description: "Open The Daily Ink and read today's paper.",
+    actionUrl: 'https://www.thedailynft.ink/',
+    points: 0,
+    sortOrder: 1,
+    verifier: 'visit-daily-ink',
+  },
+  {
+    slug: 'daily-ink-follow-thedailyinknft',
+    kind: 'partner',
+    partner: 'daily-ink',
+    title: 'Follow @thedailyinknft on X',
+    description: 'Follow The Daily Ink on X for new papers and comics.',
+    actionUrl: 'https://x.com/intent/follow?screen_name=thedailyinknft',
+    points: 0,
+    sortOrder: 2,
+    verifier: 'x-follow-thedailyinknft',
+  },
+  {
+    slug: 'daily-ink-mint-paper',
+    kind: 'partner',
+    partner: 'daily-ink',
+    title: 'Mint a Daily Ink paper',
+    description:
+      "Mint today's paper, the weekly comic or a Project paper as an NFT on The Daily Ink.",
+    actionUrl: 'https://www.thedailynft.ink/',
+    points: 0,
+    sortOrder: 3,
+    verifier: 'mint-daily-ink',
+  },
+  {
+    slug: 'daily-ink-complete-daily-quest',
+    kind: 'partner',
+    partner: 'daily-ink',
+    title: 'Complete any daily quest',
+    description: "Finish any of today's daily quests on the home page.",
+    actionUrl: '/',
+    points: 0,
+    sortOrder: 4,
     verifier: 'any-daily-quest',
   },
 ];

@@ -39,6 +39,9 @@ const partnerFields = {
   tags: partners.tags,
 };
 
+// How long after it was added a campaign is marked "New".
+const NEW_PARTNER_DAYS = 7;
+
 @Injectable()
 export class CatalogService {
   constructor(
@@ -91,12 +94,13 @@ export class CatalogService {
   }
 
   // Campaigns for the Quests page: active partners with at least one active
-  // task, with the task count.
+  // task, with the task count and whether it was added recently.
   partners() {
     return this.db
       .select({
         ...partnerFields,
         tasks: sql<number>`count(${quests.id})::int`,
+        isNew: sql<boolean>`${partners.createdAt} > now() - make_interval(days => ${NEW_PARTNER_DAYS}::int)`,
       })
       .from(partners)
       .innerJoin(
