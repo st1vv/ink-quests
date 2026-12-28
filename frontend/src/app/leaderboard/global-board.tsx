@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { Surface } from "@/shared/ui/surface";
 import { PageIntro } from "@/shared/ui/page-intro";
 import { StatCard } from "@/shared/ui/stat-card";
 import { Button } from "@/shared/ui/button";
 import { ValueSkeleton } from "@/shared/ui/skeleton";
-import { WalletIcon } from "@/shared/ui/icons";
+import { GiftIcon, WalletIcon } from "@/shared/ui/icons";
 import { formatNumber } from "@/lib/format";
 import { useAuth } from "@/app/auth/use-auth";
 import { BoardTable } from "@/app/leaderboard/board-table";
@@ -39,6 +40,22 @@ export const GlobalBoard = ({ tabs }: { tabs: ReactNode }) => {
             </h2>
             <p className="mt-2 text-sm leading-6 text-white/60">
               Top 100 players ranked by total XP.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-3">
+            <GiftIcon className="h-5 w-5 shrink-0 text-amber-300" />
+            <p className="text-sm leading-6 text-white/70">
+              <span className="font-semibold text-white">
+                The top 100 get InkQuests GTD
+              </span>
+              , a guaranteed Free Mint of an InkQuests NFT.{" "}
+              <Link
+                to="/nfts"
+                className="font-semibold text-ink-light hover:text-white"
+              >
+                Learn more
+              </Link>
             </p>
           </div>
 

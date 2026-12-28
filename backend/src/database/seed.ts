@@ -1919,8 +1919,7 @@ const CHALLENGES: SeedChallenge[] = [
     places: 10,
     prize: 'InkQuests GTD + 1 AuraNode NFT',
     prizeUrl: 'https://opensea.io/collection/auranodes',
-    // The announcement on X; set once it's posted.
-    postUrl: null,
+    postUrl: 'https://x.com/inkquests/status/2137450970950844500',
     // Same prize for every place; the picture, once added, is
     // frontend/public/challenges/challenge-5-gtd-auranodes.png.
     prizeItems: null,
