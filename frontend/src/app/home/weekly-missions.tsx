@@ -211,7 +211,7 @@ const MissionRow = ({
             <span
               className={`${ACTION_WIDTH} text-center text-sm font-semibold text-emerald-300`}
             >
-              Claimed
+              Completed
             </span>
           ) : (
             <Button
