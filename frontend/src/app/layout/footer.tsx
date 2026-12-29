@@ -11,6 +11,9 @@ export const LayoutFooter = () => {
         <span>© {new Date().getFullYear()} InkQuests</span>
 
         <div className="flex items-center gap-4">
+          <Link to="/ink-points" className="transition hover:text-white">
+            Ink Points
+          </Link>
           <Link to="/faq" className="transition hover:text-white">
             FAQ
           </Link>

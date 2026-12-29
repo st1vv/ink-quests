@@ -5,6 +5,7 @@ import { Leaderboard } from "@/app/leaderboard/leaderboard";
 import { Quests } from "@/app/quests/quests";
 import { Campaign } from "@/app/quests/campaign";
 import { Faq } from "@/app/faq/faq";
+import { InkPoints } from "@/app/ink-points/ink-points";
 import { Whitelist } from "@/app/whitelist/whitelist";
 import { Profile } from "@/app/profile/profile";
 import { Statistics } from "@/app/admin/statistics";
@@ -24,6 +25,7 @@ export const App = () => {
         <Route path="/quests/:slug" element={<Campaign />} />
         <Route path="/faq" element={<Faq />} />
         <Route path="/nfts" element={<Whitelist />} />
+        <Route path="/ink-points" element={<InkPoints />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/admin" element={<Statistics />} />
         <Route path="/admin/growth" element={<Growth />} />

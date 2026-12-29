@@ -14,6 +14,8 @@ const TAG_COLORS: Record<string, BadgeVariant> = {
   Social: "cyan",
   xStocks: "turquoise",
   Launchpad: "rose",
+  // Only on the Ink Points page: Kraken's purple.
+  Exchange: "ink",
 };
 
 export const tagVariant = (tag: string): BadgeVariant =>

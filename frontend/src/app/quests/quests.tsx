@@ -85,6 +85,15 @@ export const Quests = () => {
         }
       />
 
+      {/* Phones don't have Ink Points in the bottom bar. */}
+      <Link
+        to="/ink-points"
+        className="flex items-center justify-between gap-3 rounded-3xl border border-white/10 bg-white/5 px-5 py-4 text-sm font-semibold text-white md:hidden"
+      >
+        Where to earn Ink Points
+        <span className="text-ink-light">→</span>
+      </Link>
+
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div
           role="tablist"

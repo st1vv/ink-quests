@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router";
 import { ConnectWallet } from "@/app/layout/connect-wallet";
 import logoUrl from "@/img/logo.svg";
 import {
+  GiftIcon,
   HomeIcon,
   ImageIcon,
   QuestsIcon,
@@ -44,6 +45,19 @@ const NAVIGATION_ITEMS = [
   },
 ];
 
+// The bottom bar on phones has no room for a sixth item: there, Ink Points is
+// linked from the Quests page and the footer.
+const HEADER_ITEMS = [
+  ...NAVIGATION_ITEMS.slice(0, -1),
+  {
+    id: "ink-points",
+    label: "Ink Points",
+    link: "/ink-points",
+    icon: GiftIcon,
+  },
+  ...NAVIGATION_ITEMS.slice(-1),
+];
+
 export const LayoutHeader = () => {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-canvas/80 backdrop-blur-lg">
@@ -59,15 +73,15 @@ export const LayoutHeader = () => {
         </Link>
 
         {/* The labelled links don't fit next to the logo and wallet button
-            below lg, so tablets get icons only. FAQ lives in the footer. */}
+            below xl, so smaller screens get icons only. FAQ lives in the footer. */}
         <nav className="hidden items-center gap-1 md:flex">
-          {NAVIGATION_ITEMS.map((item) => (
+          {HEADER_ITEMS.map((item) => (
             <HeaderLink
               key={item.id}
               to={item.link}
               label={item.label}
               icon={item.icon}
-              labelClassName="hidden lg:inline"
+              labelClassName="hidden xl:inline"
             />
           ))}
         </nav>
@@ -110,7 +124,7 @@ const HeaderLink = ({
   to,
   label,
   icon: IconComponent,
-  className = "gap-2 rounded-full px-3 py-2 text-sm lg:px-4",
+  className = "gap-2 rounded-full px-3 py-2 text-sm xl:px-4",
   labelClassName = "",
 }: HeaderLinkProps) => {
   return (
