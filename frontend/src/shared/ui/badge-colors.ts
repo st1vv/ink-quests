@@ -5,6 +5,7 @@ const VARIANTS = {
   neutral: "border-white/15 bg-white/5 text-white/70",
   pink: "border-pink-400/30 bg-pink-400/10 text-pink-300",
   amber: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+  gold: "border-[#e0a82e]/30 bg-[#e0a82e]/10 text-[#f2c14e]",
   orange: "border-orange-400/30 bg-orange-400/10 text-orange-300",
   teal: "border-teal-400/30 bg-teal-400/10 text-teal-300",
   cyan: "border-cyan-400/30 bg-cyan-400/10 text-cyan-300",

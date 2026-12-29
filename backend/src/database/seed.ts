@@ -19,7 +19,9 @@ type PartnerTag =
   | 'Perp DEX'
   | 'Lending'
   | 'xStocks'
-  | 'Launchpad';
+  | 'Launchpad'
+  // Has its own Ink Points program (see the app's Ink Points page).
+  | 'Points';
 
 type SeedPartner = Omit<
   typeof partners.$inferInsert,
@@ -131,7 +133,7 @@ const PARTNERS: SeedPartner[] = [
     imageUrl: '/campaigns/tydro.webp',
     websiteUrl: 'https://app.tydro.com',
     rewardXp: 100,
-    tags: ['Lending'],
+    tags: ['Lending', 'Points'],
   },
   {
     slug: 'inkverse',
@@ -275,7 +277,7 @@ const PARTNERS: SeedPartner[] = [
     imageUrl: '/campaigns/hookit.webp',
     websiteUrl: 'https://www.hookit.fun/',
     rewardXp: 100,
-    tags: ['Launchpad', 'Token'],
+    tags: ['Launchpad', 'Points', 'Token'],
   },
   {
     slug: 'otomate',
@@ -286,7 +288,7 @@ const PARTNERS: SeedPartner[] = [
     imageUrl: '/campaigns/otomate.webp',
     websiteUrl: 'https://www.otomate.fun/',
     rewardXp: 100,
-    tags: ['Launchpad', 'Token', 'NFT'],
+    tags: ['Launchpad', 'Points', 'Token', 'NFT'],
   },
   {
     slug: 'bloop',
@@ -317,6 +319,16 @@ const PARTNERS: SeedPartner[] = [
       'The Ink community chat, printed as a newspaper every day. Comics on Fridays.',
     imageUrl: '/campaigns/daily-ink.webp',
     websiteUrl: 'https://www.thedailynft.ink/',
+    rewardXp: 100,
+    tags: ['NFT'],
+  },
+  {
+    slug: 'whenx',
+    title: 'WhenX Protocol',
+    description:
+      'Your activity on Ink becomes your identity: earn Lifetime XP and mint your WhenX Passport.',
+    imageUrl: '/campaigns/whenx.webp',
+    websiteUrl: 'https://whenx.live/',
     rewardXp: 100,
     tags: ['NFT'],
   },
@@ -748,7 +760,6 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 7,
     verifier: 'hold-rekt-ink',
     tags: ['NFT'],
-    isActive: false,
   },
   {
     slug: 'daily-hold-ink-bunnies',
@@ -1940,6 +1951,53 @@ const QUESTS: SeedQuest[] = [
     slug: 'daily-ink-complete-daily-quest',
     kind: 'partner',
     partner: 'daily-ink',
+    title: 'Complete any daily quest',
+    description: "Finish any of today's daily quests on the home page.",
+    actionUrl: '/',
+    points: 0,
+    sortOrder: 4,
+    verifier: 'any-daily-quest',
+  },
+  // WhenX Protocol
+  {
+    slug: 'whenx-explore-site',
+    kind: 'partner',
+    partner: 'whenx',
+    title: 'Explore WhenX Protocol',
+    description:
+      'Open WhenX Protocol and see how your activity on Ink earns XP.',
+    actionUrl: 'https://whenx.live/',
+    points: 0,
+    sortOrder: 1,
+    verifier: 'visit-whenx',
+  },
+  {
+    slug: 'whenx-follow-whenxink',
+    kind: 'partner',
+    partner: 'whenx',
+    title: 'Follow @WhenXInk on X',
+    description: 'Follow WhenX Protocol on X for news and updates.',
+    actionUrl: 'https://x.com/intent/follow?screen_name=WhenXInk',
+    points: 0,
+    sortOrder: 2,
+    verifier: 'x-follow-whenxink',
+  },
+  {
+    slug: 'whenx-mint-passport',
+    kind: 'partner',
+    partner: 'whenx',
+    title: 'Mint a WhenX Passport',
+    description:
+      'Connect your wallet on the Passport page and mint your WhenX Passport NFT for 0.0005 ETH. Already have one? Just verify.',
+    actionUrl: 'https://whenx.live/passport',
+    points: 0,
+    sortOrder: 3,
+    verifier: 'hold-whenx-passport',
+  },
+  {
+    slug: 'whenx-complete-daily-quest',
+    kind: 'partner',
+    partner: 'whenx',
     title: 'Complete any daily quest',
     description: "Finish any of today's daily quests on the home page.",
     actionUrl: '/',

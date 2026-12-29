@@ -137,7 +137,7 @@ const AppCard = ({ app }: { app: App }) => (
           alt=""
           width={192}
           height={192}
-          className={`h-14 w-14 shrink-0 rounded-2xl border border-white/10 transition duration-500 group-hover:scale-105 ${app.ended ? "opacity-60 grayscale" : ""}`}
+          className="h-14 w-14 shrink-0 rounded-2xl border border-white/10 transition duration-500 group-hover:scale-105"
         />
         <div className="min-w-0">
           <h3 className="text-lg font-semibold text-white">{app.title}</h3>
@@ -148,9 +148,16 @@ const AppCard = ({ app }: { app: App }) => (
             >
               {app.category}
             </Badge>
-            {app.ended && (
+            {app.ended ? (
               <Badge variant="neutral" className="px-2 py-0.5 text-xs">
                 Points ended
+              </Badge>
+            ) : (
+              <Badge
+                variant={tagVariant("Points")}
+                className="px-2 py-0.5 text-xs"
+              >
+                Points
               </Badge>
             )}
           </div>

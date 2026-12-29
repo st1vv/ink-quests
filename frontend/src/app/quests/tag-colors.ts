@@ -14,6 +14,8 @@ const TAG_COLORS: Record<string, BadgeVariant> = {
   Social: "cyan",
   xStocks: "turquoise",
   Launchpad: "rose",
+  // Runs an Ink Points program.
+  Points: "gold",
   // Only on the Ink Points page: Kraken's purple.
   Exchange: "ink",
 };

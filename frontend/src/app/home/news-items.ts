@@ -23,6 +23,13 @@ const NEWS: NewsItem[] = [
     imageUrl: "/ink-points/ink.svg",
   },
   {
+    date: "2026-12-29",
+    title: "New quest: WhenX Protocol",
+    text: "Mint your WhenX Passport",
+    to: "/quests/whenx",
+    imageUrl: "/campaigns/whenx-icon.webp",
+  },
+  {
     date: "2026-12-28",
     title: "New quest: The Daily Ink",
     text: "Mint a paper and earn XP",
@@ -53,7 +60,7 @@ const NEWS: NewsItem[] = [
 ];
 
 // How many are in the slider.
-const SHOWN = 3;
+const SHOWN = 4;
 
 // Older news is hidden, so the home page never looks abandoned.
 const MAX_AGE_DAYS = 30;

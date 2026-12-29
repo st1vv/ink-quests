@@ -590,6 +590,17 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
       methods: ['0xe7d3fe6b'], // mint(uint256,uint256,address)
     },
   ],
+  'visit-whenx': [{ type: 'visit' }],
+  'x-follow-whenxink': [{ type: 'x-follow', handle: 'WhenXInk' }],
+  // WhenX Passport (WXPASS), the ERC-721 whenx.live/passport mints from. A
+  // wallet can mint only once per edition, so whoever minted before the quest
+  // couldn't mint again for it: holding one is what's checked.
+  'hold-whenx-passport': [
+    {
+      type: 'nft-holder',
+      contract: '0x2D8844F7FF2D42112712532D93B112F12671212b',
+    },
+  ],
   'x-follow-otomate-trade': [{ type: 'x-follow', handle: 'otomate_trade' }],
   'x-follow-hookitfun': [{ type: 'x-follow', handle: 'hookitfun' }],
   // Boinkerage (BOINKERAGE), 1,222 tokens; the ERC-721 OpenSea's

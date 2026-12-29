@@ -295,7 +295,8 @@ const CampaignTaskRow = ({
               rel="noreferrer"
               className={secondaryLink}
             >
-              View collection ↗
+              {/* Some are mints, checked by holding what was minted. */}
+              {task.title.startsWith("Mint ") ? "Mint ↗" : "View collection ↗"}
             </a>
           }
         />
