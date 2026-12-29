@@ -202,6 +202,7 @@ export const USD_PRICE_UNIT = 10n ** 8n;
 
 const WETH: Address = '0x4200000000000000000000000000000000000006';
 const USDT0: Address = '0x0200C29006150606B650577BBE7B6248F58470c1';
+const USDC: Address = '0x2D270e6886d130D724215A266106e6832161EAEd';
 const MIN_QUEST_USD = 1;
 // Tokenized stock buys (see the cow-buy-* verifiers).
 const MIN_STOCK_USD = 5;
@@ -298,6 +299,10 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   // only: there's no gateway for it.
   'tydro-supply-usdt': [
     tydroSupply(USDT0, { usd: MIN_QUEST_USD, decimals: 6, pegged: true }),
+  ],
+  // USDC (6 decimals), also in the pool's getReservesList().
+  'tydro-supply-usdc': [
+    tydroSupply(USDC, { usd: MIN_QUEST_USD, decimals: 6, pegged: true }),
   ],
 
   // NFT holder dailies: ERC-721 collections on Ink (name/symbol/supply and

@@ -525,6 +525,7 @@ const QUESTS: SeedQuest[] = [
       tags: ['DEX', 'xStocks'],
     }),
   ),
+  // Supplies on Tydro: one group, so at most one of them a day.
   ...tiered({
     slug: 'daily-tydro-supply-weth',
     title: (usd) => `Supply $${usd} of ETH on Tydro`,
@@ -535,6 +536,7 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 4,
     verifier: 'tydro-supply-weth',
     tags: ['Lending'],
+    group: 'daily-tydro-supply',
   }),
   ...tiered({
     slug: 'daily-tydro-supply-usdt',
@@ -547,6 +549,20 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 5,
     verifier: 'tydro-supply-usdt',
     tags: ['Lending'],
+    group: 'daily-tydro-supply',
+  }),
+  ...tiered({
+    slug: 'daily-tydro-supply-usdc',
+    title: (usd) => `Supply ${usd} USDC on Tydro`,
+    description: (usd) =>
+      `Supply at least ${usd} USDC to the Tydro lending market to complete this daily quest.`,
+    actionUrl:
+      'https://app.tydro.com/reserve-overview/?underlyingAsset=0x2d270e6886d130d724215a266106e6832161eaed&marketName=proto_ink_v3',
+    points: 30,
+    sortOrder: 5,
+    verifier: 'tydro-supply-usdc',
+    tags: ['Lending'],
+    group: 'daily-tydro-supply',
   }),
   ...tiered({
     slug: 'daily-relay-bridge',

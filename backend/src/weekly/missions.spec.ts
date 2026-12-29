@@ -62,6 +62,7 @@ describe('onchain quests mission', () => {
     'cow-buy-wspyx',
     'tydro-supply-weth',
     'tydro-supply-usdt',
+    'tydro-supply-usdc',
     'relay-bridge-to-ink',
     'nado-perp-trade',
     'buy-krakmask',

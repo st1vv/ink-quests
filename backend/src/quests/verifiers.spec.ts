@@ -141,6 +141,27 @@ describe('tydro-supply-usdt', () => {
   });
 });
 
+describe('tydro-supply-usdc', () => {
+  const specs = VERIFIERS['tydro-supply-usdc'];
+
+  // A real supply of 1.545433 USDC: 0x60e8abd7…0fe6.
+  const REAL_SUPPLY =
+    '0x617ba0370000000000000000000000002d270e6886d130d724215a266106e6832161eaed00000000000000000000000000000000000000000000000000000000001794d900000000000000000000000099014f787fa9b21112194e9c8c0a3e4a22d3367000000000000000000000000000000000000000000000000000000000000022e9';
+
+  it('accepts a real $1.55 supply for $1, but not for $5', async () => {
+    const t = tx(POOL, REAL_SUPPLY);
+    expect(await matches(specs, t)).toBe(true);
+    expect(await matches(withMinUsd(specs, 5), t)).toBe(false);
+  });
+
+  it('rejects 0.99 USDC, and other assets', async () => {
+    const cents99 = (USDT_UNIT * 99n) / 100n;
+    expect(await matches(specs, tx(POOL, supply(USDC, cents99)))).toBe(false);
+    expect(await matches(specs, tx(POOL, supply(USDT, USDT_UNIT)))).toBe(false);
+    expect(await matches(specs, tx(POOL, supply(WETH, ETH)))).toBe(false);
+  });
+});
+
 describe('ink-gm', () => {
   it('matches a plain gm() with no amount check', async () => {
     const t = tx('0x14aec24ce62258fecde22e928d8f37dd47165d4f', '0xc0129d43');
@@ -283,6 +304,7 @@ describe('withMinUsd', () => {
     for (const key of [
       'tydro-supply-weth',
       'tydro-supply-usdt',
+      'tydro-supply-usdc',
       'uniswap-swap',
       'velodrome-swap',
       'relay-bridge-to-ink',
