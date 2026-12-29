@@ -604,7 +604,7 @@ const QUESTS: SeedQuest[] = [
   }),
   // Token buys on Sentry, linked with our referral: one group, so at most
   // one of them a day. Any buy counts (see buy-bloop, buy-wired,
-  // buy-quotron, buy-sentry).
+  // buy-quotron, buy-sentry, buy-hornet, buy-mcq, buy-inkcels).
   ...[
     {
       symbol: 'BLOOP',
@@ -625,6 +625,21 @@ const QUESTS: SeedQuest[] = [
       symbol: 'SENTRY',
       token: '0x33Fff28D963ecD1aF7BFcfFD271B688a137D46B8',
       about: "Sentry's own token",
+    },
+    {
+      symbol: 'HORNET',
+      token: '0x33bd4905d53472C0dCcFBc0f04665537127E9250',
+      about: 'the Ink Hornet token',
+    },
+    {
+      symbol: 'MCQ',
+      token: '0xc5366Ff5961f147c019b7Dbea2906086a4D654f5',
+      about: 'the McQuonalds token',
+    },
+    {
+      symbol: 'INKCELS',
+      token: '0x856F113a919221191CD95FB684e938674ac48A10',
+      about: 'the Inkcels token',
     },
   ].flatMap(({ symbol, token, about }) =>
     tiered({
@@ -656,6 +671,21 @@ const QUESTS: SeedQuest[] = [
     tiers: [1, 2, 3],
     group: 'daily-buy-launchpad-token',
   }),
+  // Any buy of INKAT counts too (see buy-inkat).
+  ...tiered({
+    slug: 'daily-buy-inkat',
+    title: (usd) => `Buy $${usd} of INKAT on Hookit`,
+    description: (usd) =>
+      `Buy at least $${usd} of INKAT, the Inkat token, on Hookit to complete this daily quest.`,
+    actionUrl:
+      'https://www.hookit.fun/token/0x2478725Cd920133Ab3D52c81C3143a4353877c68',
+    points: 30,
+    sortOrder: 13,
+    verifier: 'buy-inkat',
+    tags: ['Token'],
+    tiers: [1, 2, 3],
+    group: 'daily-buy-launchpad-token',
+  }),
   // Buy a community token: one group, so at most one of them a day.
   ...[
     { symbol: 'KRAKMASK', token: '0x32bCB803f696C99Eb263D60a05CAfD8689026575' },
@@ -677,7 +707,8 @@ const QUESTS: SeedQuest[] = [
       tags: ['Token'],
     }),
   ),
-  // Paused for now: uncomment to put it back in the rotation.
+  // Daily holder quests. The ones with isActive: false are paused: remove the
+  // line to put them back in the rotation.
   // {
   //   slug: 'daily-hold-templars-of-the-storm',
   //   kind: 'daily',
@@ -701,6 +732,7 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 7,
     verifier: 'hold-rekt-ink',
     tags: ['NFT'],
+    isActive: false,
   },
   {
     slug: 'daily-hold-ink-bunnies',
@@ -713,6 +745,7 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 8,
     verifier: 'hold-ink-bunnies',
     tags: ['NFT'],
+    isActive: false,
   },
   {
     slug: 'daily-hold-ink-hornet',
@@ -725,6 +758,7 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 10,
     verifier: 'hold-ink-hornet',
     tags: ['NFT'],
+    isActive: false,
   },
   {
     slug: 'daily-hold-boink',
@@ -737,6 +771,7 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 11,
     verifier: 'hold-boink',
     tags: ['NFT'],
+    isActive: false,
   },
   {
     slug: 'daily-hold-eye-of-the-seeker',
@@ -761,6 +796,7 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 14,
     verifier: 'hold-inkverse',
     tags: ['NFT'],
+    isActive: false,
   },
   {
     slug: 'daily-hold-auranodes',
@@ -785,6 +821,7 @@ const QUESTS: SeedQuest[] = [
     sortOrder: 16,
     verifier: 'hold-boinkerage',
     tags: ['NFT'],
+    isActive: false,
   },
   {
     slug: 'daily-hold-fresh-ink',

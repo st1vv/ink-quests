@@ -453,6 +453,37 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
       minUsd: MIN_QUEST_USD,
     },
   ],
+  // More community tokens linked on Sentry (HORNET, MCQ, INKCELS) and Hookit
+  // (INKAT, whose pool trades against wNVDAx; its buyers still pay ETH).
+  // Any buy counts, valued like BLOOP and WIRED when they have no price.
+  'buy-hornet': [
+    {
+      type: 'token-buy',
+      token: '0x33bd4905d53472C0dCcFBc0f04665537127E9250', // HORNET
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
+  'buy-mcq': [
+    {
+      type: 'token-buy',
+      token: '0xc5366Ff5961f147c019b7Dbea2906086a4D654f5', // MCQ
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
+  'buy-inkcels': [
+    {
+      type: 'token-buy',
+      token: '0x856F113a919221191CD95FB684e938674ac48A10', // INKCELS
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
+  'buy-inkat': [
+    {
+      type: 'token-buy',
+      token: '0x2478725Cd920133Ab3D52c81C3143a4353877c68', // INKAT
+      minUsd: MIN_QUEST_USD,
+    },
+  ],
   'hold-bloop-nft': [
     {
       type: 'nft-holder',

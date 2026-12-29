@@ -496,6 +496,21 @@ describe('buy-anita', () => {
       expect(isOnchainAction(VERIFIERS['buy-oto'])).toBe(true);
     });
 
+    it('takes any buy of the Sentry and Hookit community tokens', () => {
+      const tokens = {
+        'buy-hornet': '0x33bd4905d53472C0dCcFBc0f04665537127E9250',
+        'buy-mcq': '0xc5366Ff5961f147c019b7Dbea2906086a4D654f5',
+        'buy-inkcels': '0x856F113a919221191CD95FB684e938674ac48A10',
+        'buy-inkat': '0x2478725Cd920133Ab3D52c81C3143a4353877c68',
+      };
+      for (const [verifier, token] of Object.entries(tokens)) {
+        const specs = VERIFIERS[verifier];
+        expect(specs).toEqual([{ type: 'token-buy', token, minUsd: 1 }]);
+        expect(minUsdOf(withMinUsd(specs, 3))).toBe(3);
+        expect(isOnchainAction(specs)).toBe(true);
+      }
+    });
+
     it('checks QUOTRON buys through Calamari, from $1', () => {
       const [spec] = VERIFIERS['calamari-buy-quotron'];
       expect(spec).toMatchObject({
