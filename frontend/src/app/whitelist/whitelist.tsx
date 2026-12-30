@@ -66,7 +66,7 @@ export const Whitelist = () => {
         )}
         <div className="grid items-start gap-5 lg:grid-cols-[2fr_3fr] lg:gap-8">
           <TiltingNft />
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4 lg:self-stretch">
             {form.isError ? (
               <LoadError onRetry={() => form.refetch()} />
             ) : form.isPending || checking ? (
@@ -74,10 +74,7 @@ export const Whitelist = () => {
             ) : entry.isError ? (
               <LoadError onRetry={() => entry.refetch()} />
             ) : joined ? (
-              <>
-                <WhitelistEntryCard entry={joined} />
-                <FollowLinks />
-              </>
+              <WhitelistEntryCard entry={joined} links={<FollowLinks />} />
             ) : postUrl ? (
               <WhitelistForm key={address} postUrl={postUrl} />
             ) : (
@@ -168,10 +165,11 @@ const FollowLinks = () => (
 const GtdWays = () => (
   <Surface>
     <h2 className="text-xl font-semibold tracking-tight text-white">
-      Two ways to get GTD
+      Extra ways to get GTD
     </h2>
     <p className="mt-1 text-sm text-white/60">
-      GTD is a guaranteed Free Mint of an InkQuests NFT.
+      Don't want to wait to be chosen? Earn GTD, a guaranteed Free Mint of an
+      InkQuests NFT, in one of these two ways.
     </p>
     <ul className="mt-4 grid gap-3 md:grid-cols-2">
       {GTD_WAYS.map(({ icon: Icon, title, description, to, action }) => (
@@ -199,11 +197,13 @@ const GtdWays = () => (
 );
 
 // The NFT leans toward the pointer, as if pressed where it points, and
-// settles back when the pointer leaves. Still for reduced motion.
+// settles back when the pointer leaves. Still on touch screens and
+// for reduced motion.
 const TiltingNft = () => {
   const [tilt, setTilt] = useState<{ x: number; y: number } | null>(null);
 
   const lean = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = e.currentTarget.getBoundingClientRect();
     // -1 … 1 from the centre: right and down are positive.

@@ -16,6 +16,13 @@ export type NewsItem = {
 // ones drop out by themselves, so they can be left or removed.
 const NEWS: NewsItem[] = [
   {
+    date: "2026-12-30",
+    title: "InkQuests NFT whitelist",
+    text: "Apply for an FCFS or GTD spot",
+    to: "/nfts",
+    imageUrl: nftUrl,
+  },
+  {
     date: "2026-12-29",
     title: "Ink Points page",
     text: "See where to earn Ink Points",
