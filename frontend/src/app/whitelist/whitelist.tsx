@@ -74,7 +74,10 @@ export const Whitelist = () => {
             ) : entry.isError ? (
               <LoadError onRetry={() => entry.refetch()} />
             ) : joined ? (
-              <WhitelistEntryCard entry={joined} />
+              <>
+                <WhitelistEntryCard entry={joined} />
+                <FollowLinks />
+              </>
             ) : postUrl ? (
               <WhitelistForm key={address} postUrl={postUrl} />
             ) : (
@@ -102,7 +105,7 @@ const INTROS = {
     text: "Complete the steps and leave your mark. Only the chosen ones will get in: FCFS for the best, GTD for the very best.",
   },
   joined: {
-    title: "Your mark is left",
+    title: "You've left your mark",
     text: "Now the ink has to dry. Follow us on X and join our Telegram to find out who gets chosen.",
   },
   closed: {
@@ -137,7 +140,7 @@ const LoadError = ({ onRetry }: { onRetry: () => void }) => (
 );
 
 const FollowLinks = () => (
-  <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+  <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
     <a
       href="https://x.com/inkquests"
       target="_blank"
