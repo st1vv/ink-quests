@@ -189,6 +189,8 @@ const AppCard = ({ app }: { app: App }) => (
           <ReferralCode code={app.referralCode} />
         </>
       )}
+      {/* On one line the main button takes the spare width; wrapped, each
+          fills its own line. */}
       <div className="flex flex-wrap gap-2">
         {app.links.map((link) => (
           <a
@@ -198,7 +200,7 @@ const AppCard = ({ app }: { app: App }) => (
             rel="noreferrer"
             className={buttonStyles({
               variant: app.ended ? "ghost" : "primary",
-              className: "flex-1 whitespace-nowrap",
+              className: "grow-[999] basis-0 whitespace-nowrap",
             })}
           >
             {link.label}
@@ -211,7 +213,7 @@ const AppCard = ({ app }: { app: App }) => (
             target="_blank"
             rel="noreferrer"
             title="Official announcement on X"
-            className={buttonStyles({ variant: "ghost" })}
+            className={buttonStyles({ variant: "ghost", className: "grow" })}
           >
             <XLogoIcon className="h-3.5 w-3.5" />
             Announcement
