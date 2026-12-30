@@ -395,6 +395,8 @@ export type WhitelistOverview = {
     mintAddress: Address;
     name: string | null;
     xUsername: string | null;
+    // Total XP right now.
+    xp: number;
     commentUrl: string;
     // The code that gave them GTD.
     gtdCode: string | null;

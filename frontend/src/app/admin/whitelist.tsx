@@ -6,6 +6,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { CopyIconSwap } from "@/shared/ui/copy-button";
 import { inputStyle } from "@/shared/ui/input-style";
+import { TabButton } from "@/shared/ui/tab-button";
 import { useCopy } from "@/shared/ui/use-copy";
 import { formatDateTime, formatNumber, shortAddress } from "@/lib/format";
 import { useAuth } from "@/app/auth/use-auth";
@@ -219,7 +220,12 @@ const Codes = ({ codes }: Pick<WhitelistOverview, "codes">) => {
 };
 
 const Entries = ({ entries }: Pick<WhitelistOverview, "entries">) => {
+  const [byXp, setByXp] = useState(true);
   const gtd = entries.filter((e) => e.gtdCode).length;
+  // They come newest first; on equal XP whoever joined earlier is ahead.
+  const sorted = byXp
+    ? [...entries].sort((a, b) => b.xp - a.xp || a.id - b.id)
+    : entries;
 
   return (
     <Surface>
@@ -234,17 +240,35 @@ const Entries = ({ entries }: Pick<WhitelistOverview, "entries">) => {
               GTD.
             </p>
           </div>
-          <Button
-            variant="ghost"
-            disabled={!entries.length}
-            onClick={() => downloadCsv(entries)}
-          >
-            Download CSV
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="tablist"
+              aria-label="Sort by"
+              className="flex rounded-full border border-white/10 bg-black/20 p-1"
+            >
+              <TabButton
+                label="Most XP"
+                selected={byXp}
+                onClick={() => setByXp(true)}
+              />
+              <TabButton
+                label="Newest"
+                selected={!byXp}
+                onClick={() => setByXp(false)}
+              />
+            </div>
+            <Button
+              variant="ghost"
+              disabled={!entries.length}
+              onClick={() => downloadCsv(sorted)}
+            >
+              Download CSV
+            </Button>
+          </div>
         </div>
 
         <List empty="No one has joined yet." total={entries.length}>
-          {entries.slice(0, SHOWN).map((e) => (
+          {sorted.slice(0, SHOWN).map((e) => (
             <Row key={e.id}>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -259,6 +283,9 @@ const Entries = ({ entries }: Pick<WhitelistOverview, "entries">) => {
                   )}
                 </div>
                 <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-white/40">
+                  <span className="font-semibold text-ink-light">
+                    {formatNumber(e.xp)} XP
+                  </span>
                   <span title={e.mintAddress}>
                     mints with {shortAddress(e.mintAddress)}
                   </span>
@@ -300,7 +327,7 @@ const List = ({
     )}
     {total > SHOWN && (
       <p className="px-4 py-3 text-center text-xs text-white/40">
-        The latest {SHOWN} of {formatNumber(total)}
+        The first {SHOWN} of {formatNumber(total)}
       </p>
     )}
   </div>
@@ -331,9 +358,19 @@ const UserLink = ({
 // No field can hold a comma or a quote: addresses, handles, links, codes.
 const downloadCsv = (entries: WhitelistOverview["entries"]) => {
   const rows = [
-    ["mint_address", "gtd", "wallet", "x", "comment", "gtd_code", "joined_at"],
+    [
+      "mint_address",
+      "xp",
+      "gtd",
+      "wallet",
+      "x",
+      "comment",
+      "gtd_code",
+      "joined_at",
+    ],
     ...entries.map((e) => [
       e.mintAddress,
+      e.xp,
       e.gtdCode ? "yes" : "no",
       e.wallet,
       e.xUsername ?? "",

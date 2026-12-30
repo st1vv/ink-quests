@@ -298,7 +298,7 @@ post on X and opens it, and one row per user goes into `whitelist_entries`.
   the post, and not used by anyone else. oEmbed doesn't say what a post replies to, so a separate
   post that tags the author passes too. The like and repost are taken on trust.
 - `POST /me/whitelist/gtd` with `{ gtdCode }`: adds a code after joining, while the form is open.
-- `GET /admin/whitelist`: the settings, everyone who joined and the GTD codes.
+- `GET /admin/whitelist`: the settings, everyone who joined with their total XP, and the GTD codes.
 - `PUT /admin/whitelist` with `{ postUrl, isOpen }`: sets the post, opens or closes the form.
 - `POST /admin/whitelist/codes` with `{ count, note }`: makes up to 200 one-time GTD codes
   (`GTD-XXXX-XXXX`). A code gives its user GTD, a guaranteed free mint.

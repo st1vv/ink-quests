@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import type { WhitelistEntry } from "@/app/whitelist/use-whitelist";
 import { shortAddress } from "@/lib/format";
 import { Badge } from "@/shared/ui/badge";
-import { CheckIcon } from "@/shared/ui/icons";
+import { CheckIcon, TrophyIcon } from "@/shared/ui/icons";
 
 // Shown instead of the form once the user has applied. On desktop it's one
 // card as tall as the NFT beside it, with the links inside; on smaller
@@ -41,6 +42,20 @@ export const WhitelistEntryCard = ({
         </p>
       </div>
     </div>
+    {!entry.gtd && <XpBoost />}
     {links}
   </div>
+);
+
+// XP counts when the spots are given out; GTD doesn't need it.
+const XpBoost = () => (
+  <p className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-sm text-white/60">
+    <TrophyIcon className="h-4 w-4 shrink-0 text-ink-light" />
+    <span>
+      The more XP you have, the better your chances.{" "}
+      <Link to="/" className="font-semibold text-ink-light hover:text-white">
+        Earn XP
+      </Link>
+    </span>
+  </p>
 );

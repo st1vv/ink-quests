@@ -338,7 +338,7 @@ const PARTNERS: SeedPartner[] = [
     description:
       'A launchpad and trading app on Ink: launch and trade tokens, and stake SENTRY to earn ETH rewards.',
     imageUrl: '/campaigns/sentry.webp',
-    websiteUrl: 'https://www.sentry.trading/',
+    websiteUrl: 'https://www.sentry.trading/?ref=INKQUESTS',
     rewardXp: 100,
     tags: ['Launchpad', 'Points', 'Token'],
   },

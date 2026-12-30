@@ -7,7 +7,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { getAddress } from 'viem';
 import { normalizePostUrl } from '../catalog/post-url';
 import type { Database } from '../database/client';
@@ -18,6 +18,7 @@ import {
   whitelistEntries,
   whitelistSettings,
 } from '../database/schema';
+import { userXp } from '../leaderboard/leaderboard.service';
 import { parsePostUrl, postedAt } from '../x/share-post';
 import { XService } from '../x/x.service';
 import { newGtdCode, normalizeGtdCode } from './gtd-code';
@@ -159,7 +160,8 @@ export class WhitelistService {
     return this.settings();
   }
 
-  // Everyone on the list, newest first, for the admin page and its CSV.
+  // Everyone on the list with their total XP, newest first, for the admin
+  // page and its CSV.
   async entries() {
     const rows = await this.db
       .select({
@@ -167,6 +169,7 @@ export class WhitelistService {
         wallet: users.address,
         name: users.displayName,
         xUsername: users.xUsername,
+        xp: sql<number>`coalesce(x.xp, 0)::int`,
         mintAddress: whitelistEntries.mintAddress,
         commentUrl: whitelistEntries.commentUrl,
         gtdCode: gtdCodes.code,
@@ -174,6 +177,7 @@ export class WhitelistService {
       })
       .from(whitelistEntries)
       .innerJoin(users, eq(users.id, whitelistEntries.userId))
+      .leftJoin(sql`(${userXp}) x`, sql`x.user_id = ${users.id}`)
       .leftJoin(gtdCodes, eq(gtdCodes.entryId, whitelistEntries.id))
       .orderBy(desc(whitelistEntries.id));
     return rows.map((r) => ({
