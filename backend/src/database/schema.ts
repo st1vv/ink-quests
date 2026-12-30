@@ -370,3 +370,43 @@ export const weeklyMissionClaims = pgTable(
   },
   (t) => [uniqueIndex().on(t.userId, t.missionId)],
 );
+
+// The whitelist form for the InkQuests NFT mint, set on its admin page: a
+// single row (id 1).
+export const whitelistSettings = pgTable('whitelist_settings', {
+  id: integer().primaryKey(),
+  // The X post to like, repost and comment on.
+  postUrl: text(),
+  isOpen: boolean().notNull().default(false),
+  // When it was last opened; null shows "coming soon" instead of "closed".
+  openedAt: timestamp({ withTimezone: true }),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+// Who is on the whitelist, once per user.
+export const whitelistEntries = pgTable('whitelist_entries', {
+  id: serial().primaryKey(),
+  userId: integer()
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  // The wallet to mint with, lowercased; may differ from the user's own.
+  mintAddress: varchar({ length: 42 }).notNull(),
+  // The user's comment on the post; one comment counts once.
+  commentUrl: text().notNull().unique(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+// One-time codes for a guaranteed free mint (GTD), made on the admin page.
+export const gtdCodes = pgTable('gtd_codes', {
+  id: serial().primaryKey(),
+  code: varchar({ length: 16 }).notNull().unique(),
+  // Who it's for, e.g. "Challenge #5"; only admins see it.
+  note: text().notNull().default(''),
+  usedAt: timestamp({ withTimezone: true }),
+  // The entry it was used on; an entry takes one code.
+  entryId: integer()
+    .unique()
+    .references(() => whitelistEntries.id, { onDelete: 'set null' }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

@@ -5,6 +5,7 @@ const PAGES = [
   { to: "/admin", label: "Statistics", end: true },
   { to: "/admin/growth", label: "Growth" },
   { to: "/admin/social", label: "Social" },
+  { to: "/admin/whitelist", label: "WL" },
   { to: "/admin/xp", label: "XP" },
   // Lit on a user's page (/admin/users/0x…) too.
   { to: "/admin/users", label: "Users" },

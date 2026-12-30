@@ -54,7 +54,7 @@ export const YourProgressCard = ({
             <XLogoIcon className="h-4 w-4" />
           </>
         }
-        onClick={connectX}
+        onClick={() => connectX()}
       />
     );
   } else {

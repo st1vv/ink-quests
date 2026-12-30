@@ -35,11 +35,6 @@ import {
   VERIFIERS,
   withMinUsd,
 } from './verifiers';
-import {
-  parsePostUrl,
-  sharePostProblem,
-  type PostEmbed,
-} from '../x/share-post';
 import { errorText } from '../common/error-text';
 
 // The account a progress post must tag; the share text always does.
@@ -191,7 +186,15 @@ export class QuestsService {
     const telegramJoin = spec.every((s) => s.type === 'telegram-member');
     if (telegramJoin) await this.checkTelegramMember(user.id);
     const proof = share
-      ? await this.checkSharePost(user.id, proofUrl, windowStart)
+      ? await this.x.checkOwnPost(user.id, proofUrl, {
+          mention: SHARE_MENTION,
+          since: windowStart,
+          messages: {
+            link: 'Paste the link to your post on X, like https://x.com/you/status/123',
+            date: 'This post is older than today. Share your progress again today',
+            mention: `The post has to tag @${SHARE_MENTION}. Post it with the Share button, which adds the tag`,
+          },
+        })
       : null;
 
     let result: Verification;
@@ -251,68 +254,6 @@ export class QuestsService {
       points: completion.points,
       txHash: result.txHash,
     };
-  }
-
-  // The canonical link of the user's progress post, once X confirms it: it
-  // exists and is public, was posted since `since` (the quest's day), tags
-  // @inkquests and, with X linking set up, is by the user's linked account.
-  private async checkSharePost(
-    userId: number,
-    proofUrl: string | undefined,
-    since: Date,
-  ) {
-    const post = proofUrl ? parsePostUrl(proofUrl) : null;
-    if (!post) {
-      throw new BadRequestException(
-        'Paste the link to your post on X, like https://x.com/you/status/123',
-      );
-    }
-
-    const username = this.x.available
-      ? (await this.x.account(userId)).username
-      : null;
-    if (this.x.available && !username) {
-      throw new UnprocessableEntityException(
-        'Connect your X account on your profile first',
-      );
-    }
-
-    let embed: PostEmbed | null;
-    try {
-      embed = await this.x.postEmbed(post.url);
-    } catch (err) {
-      this.logger.warn(`X post check failed: ${errorText(err)}`);
-      throw new ServiceUnavailableException(
-        "Couldn't reach X right now, try again in a moment",
-      );
-    }
-    if (!embed) {
-      throw new UnprocessableEntityException(
-        "Couldn't find this post on X. Make sure it's public and the link is right",
-      );
-    }
-
-    switch (
-      sharePostProblem(post.id, embed, {
-        username,
-        mention: SHARE_MENTION,
-        since,
-      })
-    ) {
-      case 'author':
-        throw new UnprocessableEntityException(
-          `This post isn't from your linked X account @${username}`,
-        );
-      case 'date':
-        throw new UnprocessableEntityException(
-          'This post is older than today. Share your progress again today',
-        );
-      case 'mention':
-        throw new UnprocessableEntityException(
-          `The post has to tag @${SHARE_MENTION}. Post it with the Share button, which adds the tag`,
-        );
-    }
-    return post.url;
   }
 
   // Throws unless the user's linked Telegram account is in our group.

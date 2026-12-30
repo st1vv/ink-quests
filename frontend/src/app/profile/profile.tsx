@@ -358,7 +358,7 @@ const XAccountCard = () => {
           </a>
         ) : (
           <Button
-            onClick={connectX}
+            onClick={() => connectX()}
             disabled={!x || !x.available}
             className="w-full shrink-0 md:w-auto"
           >

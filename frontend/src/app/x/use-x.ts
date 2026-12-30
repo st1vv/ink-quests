@@ -22,9 +22,10 @@ export const useXAccount = () => {
 };
 
 // A full-page navigation, not a fetch: the backend redirects to X's consent
-// page and X redirects back to /profile?x=<result>.
-export const connectX = () => {
-  window.location.assign(`${API_URL}/auth/x/start`);
+// page and X redirects back to /<from>?x=<result>, where useXLinkResult
+// shows it.
+export const connectX = (from: "profile" | "nfts" = "profile") => {
+  window.location.assign(`${API_URL}/auth/x/start?from=${from}`);
 };
 
 const RESULTS: Record<

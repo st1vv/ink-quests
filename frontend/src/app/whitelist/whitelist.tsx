@@ -1,5 +1,14 @@
 import { useState, type PointerEvent } from "react";
 import { Link } from "react-router";
+import { useAuth } from "@/app/auth/use-auth";
+import {
+  useWhitelistEntry,
+  useWhitelistForm,
+} from "@/app/whitelist/use-whitelist";
+import { WhitelistEntryCard } from "@/app/whitelist/whitelist-entry";
+import { WhitelistForm } from "@/app/whitelist/whitelist-form";
+import { useXLinkResult } from "@/app/x/use-x";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { Surface } from "@/shared/ui/surface";
 import { buttonStyles } from "@/shared/ui/button-styles";
 import {
@@ -33,54 +42,129 @@ const GTD_WAYS = [
   },
 ];
 
-// The InkQuests NFT collection mint: the WL form, not open yet, with where to
-// hear when it opens, and the ways to get GTD under it.
-export const Whitelist = () => (
-  <Surface>
-    <div className="flex flex-col items-center gap-4 px-2 py-4 text-center">
-      <TiltingNft />
-      <p className="text-sm font-medium text-ink-light">
-        InkQuests NFT collection
-      </p>
-      <h1 className="text-2xl font-semibold tracking-tight text-white md:text-3xl">
-        InkQuests WL form is coming
-      </h1>
-      <p className="max-w-md text-sm leading-6 text-white/60 md:text-base">
-        The form to get on the whitelist for the InkQuests NFT collection mint
-        opens soon. Follow us on X and join our Telegram to hear the moment it
-        does.
-      </p>
-      <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <a
-          href="https://x.com/inkquests"
-          target="_blank"
-          rel="noreferrer"
-          className={buttonStyles({ className: "w-full sm:w-auto" })}
-        >
-          <XLogoIcon />
-          Follow on X
-        </a>
-        <a
-          href="https://t.me/inkquests"
-          target="_blank"
-          rel="noreferrer"
-          className={buttonStyles({
-            variant: "ghost",
-            className: "w-full sm:w-auto",
-          })}
-        >
-          <TelegramIcon />
-          Join Telegram
-        </a>
-      </div>
+// The InkQuests NFT collection mint: the WL form once it's open (see its
+// admin page), else where to hear when it opens; the ways to get GTD are
+// in their own block under it.
+export const Whitelist = () => {
+  useXLinkResult();
+  const { address } = useAuth();
+  const form = useWhitelistForm();
+  const status = form.data?.status;
+  const entry = useWhitelistEntry(status !== undefined && status !== "soon");
+  const joined = entry.data?.entry;
+
+  const checking = Boolean(address) && status !== "soon" && entry.isPending;
+  const postUrl =
+    !checking && !entry.isError && !joined ? form.data?.postUrl : null;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Clip, not hidden, so the NFT can stick while the form scrolls. */}
+      <Surface className="flex flex-col gap-5 overflow-clip!">
+        {status && (
+          <Intro {...INTROS[joined && status === "open" ? "joined" : status]} />
+        )}
+        <div className="grid items-start gap-5 lg:grid-cols-[2fr_3fr] lg:gap-8">
+          <TiltingNft />
+          <div className="flex min-w-0 flex-col gap-4">
+            {form.isError ? (
+              <LoadError onRetry={() => form.refetch()} />
+            ) : form.isPending || checking ? (
+              <FormSkeleton />
+            ) : entry.isError ? (
+              <LoadError onRetry={() => entry.refetch()} />
+            ) : joined ? (
+              <WhitelistEntryCard entry={joined} />
+            ) : postUrl ? (
+              <WhitelistForm key={address} postUrl={postUrl} />
+            ) : (
+              <FollowLinks />
+            )}
+          </div>
+        </div>
+      </Surface>
       <GtdWays />
     </div>
-  </Surface>
+  );
+};
+
+const FormSkeleton = () => (
+  <Skeleton className="h-40 w-full rounded-3xl bg-white/[0.03]" />
+);
+
+const INTROS = {
+  soon: {
+    title: "InkQuests WL form is coming",
+    text: "The form to get on the whitelist for the InkQuests NFT collection mint opens soon. Follow us on X and join our Telegram to hear the moment it does.",
+  },
+  open: {
+    title: "Apply for the InkQuests whitelist",
+    text: "Complete the steps and leave your mark. Only the chosen ones will get in: FCFS for the best, GTD for the very best.",
+  },
+  joined: {
+    title: "Your mark is left",
+    text: "Now the ink has to dry. Follow us on X and join our Telegram to find out who gets chosen.",
+  },
+  closed: {
+    title: "The whitelist is closed",
+    text: "Thanks to everyone who applied. Follow us on X and join our Telegram for news about the mint.",
+  },
+};
+
+const Intro = ({ title, text }: { title: string; text: string }) => (
+  <div>
+    <p className="text-sm font-medium text-ink-light">
+      InkQuests NFT collection
+    </p>
+    <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white md:text-3xl">
+      {title}
+    </h1>
+    <p className="mt-2 text-sm leading-6 text-white/60 md:text-base">{text}</p>
+  </div>
+);
+
+const LoadError = ({ onRetry }: { onRetry: () => void }) => (
+  <p className="text-sm text-white/60">
+    Couldn't load the whitelist.{" "}
+    <button
+      type="button"
+      onClick={onRetry}
+      className="cursor-pointer font-semibold text-ink-light hover:text-white"
+    >
+      Try again
+    </button>
+  </p>
+);
+
+const FollowLinks = () => (
+  <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+    <a
+      href="https://x.com/inkquests"
+      target="_blank"
+      rel="noreferrer"
+      className={buttonStyles({ className: "w-full sm:w-auto" })}
+    >
+      <XLogoIcon />
+      Follow on X
+    </a>
+    <a
+      href="https://t.me/inkquests"
+      target="_blank"
+      rel="noreferrer"
+      className={buttonStyles({
+        variant: "ghost",
+        className: "w-full sm:w-auto",
+      })}
+    >
+      <TelegramIcon />
+      Join Telegram
+    </a>
+  </div>
 );
 
 const GtdWays = () => (
-  <section className="mt-4 w-full max-w-3xl border-t border-white/10 pt-6">
-    <h2 className="text-lg font-semibold tracking-tight text-white">
+  <Surface>
+    <h2 className="text-xl font-semibold tracking-tight text-white">
       Two ways to get GTD
     </h2>
     <p className="mt-1 text-sm text-white/60">
@@ -108,7 +192,7 @@ const GtdWays = () => (
         </li>
       ))}
     </ul>
-  </section>
+  </Surface>
 );
 
 // The NFT leans toward the pointer, as if pressed where it points, and
@@ -127,7 +211,7 @@ const TiltingNft = () => {
 
   return (
     <div
-      className="[perspective:700px]"
+      className="mx-auto w-full [perspective:700px] sm:max-w-sm lg:sticky lg:top-24 lg:max-w-none"
       onPointerMove={lean}
       onPointerLeave={() => setTilt(null)}
     >
@@ -142,7 +226,7 @@ const TiltingNft = () => {
             ? `rotateX(${-tilt.y * MAX_TILT}deg) rotateY(${tilt.x * MAX_TILT}deg) scale(1.04)`
             : undefined,
         }}
-        className={`h-40 w-40 rounded-3xl border border-white/10 [image-rendering:pixelated] transition-transform ease-out md:h-48 md:w-48 ${
+        className={`aspect-square w-full rounded-3xl border border-white/10 [image-rendering:pixelated] transition-transform ease-out ${
           tilt ? "duration-100" : "duration-500"
         }`}
       />

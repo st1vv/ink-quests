@@ -4,6 +4,7 @@ import { isAddress } from "viem";
 import { Surface } from "@/shared/ui/surface";
 import { PageIntro } from "@/shared/ui/page-intro";
 import { Button } from "@/shared/ui/button";
+import { inputStyle } from "@/shared/ui/input-style";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { formatDateTime, formatNumber, shortAddress } from "@/lib/format";
 import { useAuth } from "@/app/auth/use-auth";
@@ -39,9 +40,6 @@ export const XpGrants = () => {
     </div>
   );
 };
-
-const inputStyle =
-  "min-w-0 rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm text-white placeholder:text-white/30 focus:border-ink/60 focus:outline-none";
 
 const GrantForm = () => {
   const [address, setAddress] = useState("");

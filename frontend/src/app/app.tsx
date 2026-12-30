@@ -11,6 +11,7 @@ import { Profile } from "@/app/profile/profile";
 import { Statistics } from "@/app/admin/statistics";
 import { Growth } from "@/app/admin/growth";
 import { SocialAdmin } from "@/app/admin/social";
+import { WhitelistAdmin } from "@/app/admin/whitelist";
 import { XpGrants } from "@/app/admin/xp-grants";
 import { AdminUser } from "@/app/admin/user";
 import { NotFound } from "@/app/not-found/not-found";
@@ -35,6 +36,7 @@ export const App = () => {
           path="/admin/posts"
           element={<Navigate to="/admin/social" replace />}
         />
+        <Route path="/admin/whitelist" element={<WhitelistAdmin />} />
         <Route path="/admin/xp" element={<XpGrants />} />
         <Route path="/admin/users" element={<AdminUser />} />
         <Route path="/admin/users/:address" element={<AdminUser />} />

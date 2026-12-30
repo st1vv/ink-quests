@@ -381,3 +381,76 @@ export const useSetSocialPost = () => {
     },
   });
 };
+
+// The whitelist admin page: the form's state, everyone on the list and all
+// GTD codes, newest first.
+export type WhitelistOverview = {
+  // The X post to like, repost and comment on.
+  postUrl: string | null;
+  isOpen: boolean;
+  entries: {
+    id: number;
+    // The user's own wallet, and the one they'll mint with.
+    wallet: Address;
+    mintAddress: Address;
+    name: string | null;
+    xUsername: string | null;
+    commentUrl: string;
+    // The code that gave them GTD.
+    gtdCode: string | null;
+    createdAt: string;
+  }[];
+  codes: {
+    id: number;
+    code: string;
+    note: string;
+    usedAt: string | null;
+    usedBy: Address | null;
+    createdAt: string;
+  }[];
+};
+
+export const useWhitelistOverview = () => {
+  const { address } = useAuth();
+  return useQuery({
+    queryKey: ["admin", "whitelist", address],
+    queryFn: () => apiFetch<WhitelistOverview>("/admin/whitelist"),
+    enabled: Boolean(address),
+    retry: retryUnlessNotFound,
+  });
+};
+
+export const useSetWhitelistForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (form: { postUrl: string; isOpen: boolean }) =>
+      apiFetch<{ postUrl: string | null; isOpen: boolean }>(
+        "/admin/whitelist",
+        { method: "PUT", body: JSON.stringify(form) },
+      ),
+    onSuccess: ({ isOpen }) => {
+      toast.success(isOpen ? "Saved, the form is open" : "Saved");
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin", "whitelist"] }),
+        queryClient.invalidateQueries({ queryKey: ["whitelist"] }),
+      ]);
+    },
+  });
+};
+
+export const useCreateGtdCodes = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { count: number; note: string }) =>
+      apiFetch<{ codes: string[] }>("/admin/whitelist/codes", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: ({ codes }) => {
+      toast.success(`Made ${codes.length} GTD codes`);
+      return queryClient.invalidateQueries({
+        queryKey: ["admin", "whitelist"],
+      });
+    },
+  });
+};

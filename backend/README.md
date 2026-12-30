@@ -214,7 +214,7 @@ Signed-in extras for the profile page, next to `/me/progress` and `/me/rank`:
 ## Admin
 
 Open only to signed-in wallets listed in `ADMIN_ADDRESSES`; everyone else gets a 404. The
-frontend shows them in its admin pages (`/admin`, `/admin/posts`, `/admin/xp`,
+frontend shows them in its admin pages (`/admin`, `/admin/posts`, `/admin/whitelist`, `/admin/xp`,
 `/admin/users/:address`), which aren't linked anywhere.
 
 - `GET /admin/stats`: the counts on the stat cards (`users`, `usersWithXp`, `questsCompleted`,
@@ -285,11 +285,33 @@ turns them on from the same page (`social_quest_days`): `GET /admin/social-posts
 - `GET /me/referrals`: `{ code, invited, rewarded, xpEarned, rewardXp }`. Referral XP counts in
   `/me/progress`, the leaderboard and `/me/activity` (type `referral`).
 
+## Whitelist
+
+The form on the NFTs page for the InkQuests NFT mint. It stays "coming soon" until an admin sets the
+post on X and opens it, and one row per user goes into `whitelist_entries`.
+
+- `GET /whitelist` → `{ status: 'soon' | 'open' | 'closed', postUrl }`; `postUrl` only while open.
+- `GET /me/whitelist` → `{ entry }`, null until the user joins.
+- `POST /me/whitelist` with `{ commentUrl, address, gtdCode? }`: joins. Needs a linked X account (once
+  `X_CLIENT_*` is set). `address` is the wallet to mint with, any wallet. The comment is checked like
+  a shared stats post (X's oEmbed): written by the linked account, tags the post's author, newer than
+  the post, and not used by anyone else. oEmbed doesn't say what a post replies to, so a separate
+  post that tags the author passes too. The like and repost are taken on trust.
+- `POST /me/whitelist/gtd` with `{ gtdCode }`: adds a code after joining, while the form is open.
+- `GET /admin/whitelist`: the settings, everyone who joined and the GTD codes.
+- `PUT /admin/whitelist` with `{ postUrl, isOpen }`: sets the post, opens or closes the form.
+- `POST /admin/whitelist/codes` with `{ count, note }`: makes up to 200 one-time GTD codes
+  (`GTD-XXXX-XXXX`). A code gives its user GTD, a guaranteed free mint.
+
+The form doesn't ask for a GTD code: GTD spots get a form of their own later, and until then no page
+takes the codes.
+
 ## X accounts and partner quests
 
 Wallets link an X account with OAuth 2.0 + PKCE: `GET /auth/x/start` (signed in, opened as a
 full-page navigation) redirects to X, X redirects back to `GET /auth/x/callback`, which stores the
-X user id and handle and sends the browser to `<frontend>/profile?x=<result>`. No tokens are kept.
+X user id and handle and sends the browser to `<frontend>/profile?x=<result>` (`/auth/x/start?from=nfts`
+returns to `/nfts` instead). No tokens are kept.
 One X account per wallet (unique `x_user_id`), and a wallet can't switch to another X account, so
 X tasks can't be farmed across wallets. `GET /me/x` → `{ available, username }`.
 

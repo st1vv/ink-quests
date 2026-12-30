@@ -1,5 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, eq, gt, lt } from 'drizzle-orm';
 import type { Env } from '../config/env';
@@ -7,8 +14,9 @@ import type { Database } from '../database/client';
 import { DB } from '../database/database.module';
 import { users, xOauthStates } from '../database/schema';
 import { ReferralsService } from '../referrals/referrals.service';
-import type { PostEmbed } from './share-post';
-import { xLinkingConfigured } from './x-config';
+import { errorText } from '../common/error-text';
+import { parsePostUrl, sharePostProblem, type PostEmbed } from './share-post';
+import { xLinkingConfigured, type XReturnPage } from './x-config';
 
 const STATE_TTL_MS = 10 * 60 * 1000;
 const OEMBED_URL = 'https://publish.x.com/oembed';
@@ -96,15 +104,74 @@ export class XService {
     return { authorUrl: body.author_url, html: body.html };
   }
 
-  // The X page to send the user to.
-  async authorizationUrl(userId: number) {
+  // The canonical link of a post the user gave as proof, once X confirms it:
+  // it exists and is public, was posted since `since`, tags `mention` and,
+  // with X linking set up, is by the user's linked account. Throws what to
+  // tell the user otherwise; `messages` are the ones that depend on what the
+  // post is for.
+  async checkOwnPost(
+    userId: number,
+    url: string | undefined,
+    {
+      mention,
+      since,
+      messages,
+    }: {
+      mention: string;
+      since: Date;
+      messages: { link: string; date: string; mention: string };
+    },
+  ) {
+    const post = url ? parsePostUrl(url) : null;
+    if (!post) throw new BadRequestException(messages.link);
+
+    const username = this.available
+      ? (await this.account(userId)).username
+      : null;
+    if (this.available && !username) {
+      throw new UnprocessableEntityException(
+        'Connect your X account on your profile first',
+      );
+    }
+
+    let embed: PostEmbed | null;
+    try {
+      embed = await this.postEmbed(post.url);
+    } catch (err) {
+      this.logger.warn(`X post check failed: ${errorText(err)}`);
+      throw new ServiceUnavailableException(
+        "Couldn't reach X right now, try again in a moment",
+      );
+    }
+    if (!embed) {
+      throw new UnprocessableEntityException(
+        "Couldn't find this post on X. Make sure it's public and the link is right",
+      );
+    }
+
+    switch (sharePostProblem(post.id, embed, { username, mention, since })) {
+      case 'author':
+        throw new UnprocessableEntityException(
+          `This post isn't from your linked X account @${username}`,
+        );
+      case 'date':
+        throw new UnprocessableEntityException(messages.date);
+      case 'mention':
+        throw new UnprocessableEntityException(messages.mention);
+    }
+    return post.url;
+  }
+
+  // The X page to send the user to. `returnTo` is the page of the app to come
+  // back to; it rides in the state, which X hands back even on a refusal.
+  async authorizationUrl(userId: number, returnTo: XReturnPage) {
     if (!this.available) throw new XLinkFailure('unavailable');
 
     await this.db
       .delete(xOauthStates)
       .where(lt(xOauthStates.expiresAt, new Date()));
 
-    const state = base64url(randomBytes(24));
+    const state = `${base64url(randomBytes(24))}.${returnTo}`;
     const codeVerifier = base64url(randomBytes(32));
     await this.db.insert(xOauthStates).values({
       state,

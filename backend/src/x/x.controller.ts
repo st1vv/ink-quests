@@ -5,6 +5,7 @@ import type { Response } from 'express';
 import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { AuthUser } from '../auth/auth.service';
 import type { Env } from '../config/env';
+import { xReturnPage, type XReturnPage } from './x-config';
 import { XLinkFailure, XService } from './x.service';
 
 @Controller()
@@ -27,15 +28,21 @@ export class XController {
   }
 
   // Opened by the browser (a top-level navigation, so the session cookie
-  // is sent); redirects to X's consent page.
+  // is sent); redirects to X's consent page. `from` is the page of the app
+  // to come back to, the profile by default.
   @Get('auth/x/start')
   @UseGuards(AuthGuard)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  async start(@CurrentUser() user: AuthUser, @Res() res: Response) {
+  async start(
+    @CurrentUser() user: AuthUser,
+    @Query('from') from: unknown,
+    @Res() res: Response,
+  ) {
+    const page = xReturnPage(from);
     try {
-      res.redirect(await this.x.authorizationUrl(user.id));
+      res.redirect(await this.x.authorizationUrl(user.id, page));
     } catch (err) {
-      this.backToProfile(res, err);
+      this.backTo(page, res, err);
     }
   }
 
@@ -47,23 +54,24 @@ export class XController {
     @Query('error') error: string | undefined,
     @Res() res: Response,
   ) {
+    const page = xReturnPage(state?.split('.')[1]);
     try {
       if (error || !code || !state) throw new XLinkFailure('denied');
       await this.x.complete(code, state);
-      this.backToProfile(res);
+      this.backTo(page, res);
     } catch (err) {
-      this.backToProfile(res, err);
+      this.backTo(page, res, err);
     }
   }
 
-  // The profile page shows a toast for ?x=connected or ?x=<reason>.
-  private backToProfile(res: Response, err?: unknown) {
+  // The page shows a toast for ?x=connected or ?x=<reason>.
+  private backTo(page: XReturnPage, res: Response, err?: unknown) {
     const reason =
       err === undefined
         ? 'connected'
         : err instanceof XLinkFailure
           ? err.reason
           : 'failed';
-    res.redirect(`${this.frontendOrigin}/profile?x=${reason}`);
+    res.redirect(`${this.frontendOrigin}/${page}?x=${reason}`);
   }
 }

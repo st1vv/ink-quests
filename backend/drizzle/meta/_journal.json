@@ -148,6 +148,13 @@
       "when": 1796026659536,
       "tag": "0020_social_quest_days",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798624790693,
+      "tag": "0021_whitelist",
+      "breakpoints": true
     }
   ]
 }

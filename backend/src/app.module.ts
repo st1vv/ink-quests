@@ -13,6 +13,7 @@ import { AdminModule } from './admin/admin.module';
 import { XModule } from './x/x.module';
 import { TelegramModule } from './telegram/telegram.module';
 import { QuestsModule } from './quests/quests.module';
+import { WhitelistModule } from './whitelist/whitelist.module';
 import { WeeklyModule } from './weekly/weekly.module';
 import { validateEnv } from './config/env';
 import { DatabaseModule } from './database/database.module';
@@ -35,6 +36,7 @@ import { HealthController } from './health/health.controller';
     TelegramModule,
     CampaignsModule,
     WeeklyModule,
+    WhitelistModule,
     AdminModule,
   ],
   controllers: [HealthController],
