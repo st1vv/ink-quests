@@ -60,8 +60,12 @@ const missingMessage = (
       return `No settled CoW Swap swap of at least $${minUsd} found yet today. Orders take a few seconds to settle, so if you just swapped, try again in a minute`;
     case 'balance':
       return 'Not enough of this token in your wallet yet. Hold the amount the task asks for and try again';
+    case 'stake':
+      return 'No stake of the amount and lock time the task asks for found yet. If you just staked, try again in a minute';
     case 'token':
-      return `No purchase of at least $${minUsd} of this token found yet today. If you just bought it, try again in a minute`;
+      return minUsd === null
+        ? 'No purchase of the amount the task asks for found yet. If you just bought it, try again in a minute'
+        : `No purchase of at least $${minUsd} of this token found yet today. If you just bought it, try again in a minute`;
     case 'referrer':
       return "InkQuests isn't your referrer there yet. Register with our link on the partner's Referrals page, then try again in a minute";
     case 'bridge':

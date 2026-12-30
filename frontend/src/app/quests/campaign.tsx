@@ -33,11 +33,13 @@ import {
 const secondaryLink =
   "inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 md:w-auto";
 
-// Tasks checked when claimed (holding an NFT or tokens, a daily quest done)
+// Tasks checked when claimed (holding an NFT or tokens, tokens staked, a daily
+// quest done)
 // can be claimed right away; the rest go "open, wait, claim".
 const checkedOnClaim = (task: CampaignTask) =>
   task.type === "nft-holder" ||
   task.type === "token-holder" ||
+  task.type === "token-stake" ||
   task.type === "daily-quest";
 
 export const Campaign = () => {
@@ -302,6 +304,7 @@ const CampaignTaskRow = ({
         />
       );
     case "token-holder":
+    case "token-stake":
       return (
         <QuestRow
           quest={task}
@@ -316,7 +319,7 @@ const CampaignTaskRow = ({
               rel="noreferrer"
               className={secondaryLink}
             >
-              Buy tokens ↗
+              {task.type === "token-stake" ? "Stake ↗" : "Buy tokens ↗"}
             </a>
           }
         />

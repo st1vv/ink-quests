@@ -90,13 +90,15 @@ export type NadoPerpVolumeSpec = {
 //
 // `notFrom` lists contracts that send the token without a buy (e.g. a
 // holder airdrop vault); what they send never counts.
+//
+// With `minAmount` instead of `minUsd` it's that many whole tokens in one
+// buy, whatever they cost.
 export type TokenBuySpec = {
   type: 'token-buy';
   token: Address;
-  minUsd: number;
   via?: Address[];
   notFrom?: Address[];
-};
+} & ({ minUsd: number } | { minAmount: number });
 
 // A CoW Swap order settled during the quest's window worth at least
 // `minUsd`, read from CoW's API (see cow.client.ts), valued like the other
@@ -117,6 +119,19 @@ export type TokenHolderSpec = {
   token: Address;
   decimals: number;
 } & ({ minBalance: number } | { minUsd: number });
+
+// Having at least `minAmount` whole tokens staked right now, locked for at
+// least `minDays`, in a contract like Sentry's (see token-stake.ts), read
+// over RPC at claim time. Counts as soon as it's staked, not once the lock
+// ends, and stakes made before the quest count too.
+export type TokenStakeSpec = {
+  type: 'token-stake';
+  staking: Address;
+  token: Address;
+  decimals: number;
+  minAmount: number;
+  minDays: number;
+};
 
 const SWAP_VALUE_OF = {
   velodrome: velodromeSwapValue,
@@ -187,6 +202,7 @@ export type VerifierSpec =
   | NadoPerpVolumeSpec
   | TokenBuySpec
   | TokenHolderSpec
+  | TokenStakeSpec
   | CowSwapSpec
   | XFollowSpec
   | DailyQuestDoneSpec
@@ -201,6 +217,10 @@ export type PriceOf = (asset: Address) => Promise<bigint>;
 export const USD_PRICE_UNIT = 10n ** 8n;
 
 const WETH: Address = '0x4200000000000000000000000000000000000006';
+// Sentry's own token.
+const SENTRY: Address = '0x33Fff28D963ecD1aF7BFcfFD271B688a137D46B8';
+// The staking contract sentry.trading/stake calls; its sentry() is SENTRY.
+const SENTRY_STAKING: Address = '0x99E618E0e55946ee071F1945F604460ed0e1ea90';
 const USDT0: Address = '0x0200C29006150606B650577BBE7B6248F58470c1';
 const USDC: Address = '0x2D270e6886d130D724215A266106e6832161EAEd';
 const MIN_QUEST_USD = 1;
@@ -454,8 +474,18 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
   'buy-sentry': [
     {
       type: 'token-buy',
-      token: '0x33Fff28D963ecD1aF7BFcfFD271B688a137D46B8', // SENTRY
+      token: SENTRY,
       minUsd: MIN_QUEST_USD,
+      // Unstaking isn't a buy.
+      notFrom: [SENTRY_STAKING],
+    },
+  ],
+  'buy-sentry-100': [
+    {
+      type: 'token-buy',
+      token: SENTRY,
+      minAmount: 100,
+      notFrom: [SENTRY_STAKING],
     },
   ],
   // More community tokens linked on Sentry (HORNET, MCQ, INKCELS) and Hookit
@@ -588,6 +618,18 @@ export const VERIFIERS: Record<string, VerifierSpec[]> = {
       type: 'contract-call',
       contracts: ['0x4658b436B0beED73E6eb9F229B7c05345F3AF260'],
       methods: ['0xe7d3fe6b'], // mint(uint256,uint256,address)
+    },
+  ],
+  'x-follow-sentrylauncher': [{ type: 'x-follow', handle: 'sentrylauncher' }],
+  // A longer lock (60 or 90 days) counts too.
+  'stake-sentry-100': [
+    {
+      type: 'token-stake',
+      staking: SENTRY_STAKING,
+      token: SENTRY,
+      decimals: 18,
+      minAmount: 100,
+      minDays: 30,
     },
   ],
   'visit-whenx': [{ type: 'visit' }],
@@ -1039,7 +1081,8 @@ export const PRICE_TOLERANCE = 0.95;
 // paid for with that much ETH (`paidUsd` of its transaction). The ETH side
 // matters: fees, slippage and a lagging token price leave a $1 buy short
 // of $1 of tokens. Even the ETH can come out a few cents short when the
-// DEX prices ETH above our oracle, so 95% of the minimum is enough. Its
+// DEX prices ETH above our oracle, so 95% of the minimum is enough; the
+// same goes for `minAmount`, for slippage. Its
 // transaction hash, or null. `transfers` are the ones the user received
 // during the quest's window.
 export const findTokenBuy = async (
@@ -1053,7 +1096,8 @@ export const findTokenBuy = async (
   sentVia: (hash: Hex) => Promise<boolean> = () => Promise.resolve(true),
 ) => {
   const token = spec.token.toLowerCase();
-  const enough = spec.minUsd * PRICE_TOLERANCE;
+  const enough =
+    ('minAmount' in spec ? spec.minAmount : spec.minUsd) * PRICE_TOLERANCE;
   for (const t of transfers) {
     if (t.contractAddress.toLowerCase() !== token) continue;
     // From a contract (a pool, router or aggregator), or from Relay's
@@ -1065,6 +1109,10 @@ export const findTokenBuy = async (
     }
     if (spec.via && !(await sentVia(t.hash))) continue;
     const amount = Number(formatUnits(BigInt(t.value), Number(t.tokenDecimal)));
+    if ('minAmount' in spec) {
+      if (amount >= enough) return t.hash;
+      continue;
+    }
     if (amount * usdPrice >= enough) return t.hash;
     if ((await paidUsd(t.hash)) >= enough) return t.hash;
   }
@@ -1090,7 +1138,7 @@ export const withMinUsd = (
           spec.type === 'token-buy' ||
           spec.type === 'cow-swap'
         ) {
-          return { ...spec, minUsd: usd };
+          return 'minAmount' in spec ? spec : { ...spec, minUsd: usd };
         }
         return spec;
       });
@@ -1107,19 +1155,20 @@ export const minUsdOf = (specs: VerifierSpec[]): number | null => {
       spec.type === 'token-buy' ||
       spec.type === 'cow-swap'
     ) {
-      return spec.minUsd;
+      return 'minAmount' in spec ? null : spec.minUsd;
     }
   }
   return null;
 };
 
 // What kind of task a quest is, for the frontend's buttons: follow on X,
-// hold an NFT or tokens, do a daily quest, open a page, or some onchain
+// hold an NFT or tokens, stake tokens, do a daily quest, open a page, or some onchain
 // action.
 export type TaskType =
   | 'x-follow'
   | 'nft-holder'
   | 'token-holder'
+  | 'token-stake'
   | 'daily-quest'
   | 'visit'
   | 'x-post'
@@ -1132,6 +1181,7 @@ export const taskTypeOf = (verifier: string | null): TaskType => {
   if (type === 'x-follow') return 'x-follow';
   if (type === 'nft-holder') return 'nft-holder';
   if (type === 'token-holder') return 'token-holder';
+  if (type === 'token-stake') return 'token-stake';
   if (type === 'daily-quest-done') return 'daily-quest';
   if (type === 'visit') return 'visit';
   if (type === 'x-like-repost') return 'x-post';
@@ -1140,11 +1190,15 @@ export const taskTypeOf = (verifier: string | null): TaskType => {
   return 'onchain';
 };
 
-// The ERC-20 a quest is about (bought, held, or bought on CoW), so the app
+// The ERC-20 a quest is about (bought, held, staked, or bought on CoW), so the app
 // can offer its contract address to copy; null for every other quest.
 export const tokenOf = (verifier: string | null): Address | null => {
   const spec = verifier ? VERIFIERS[verifier]?.[0] : undefined;
-  if (spec?.type === 'token-buy' || spec?.type === 'token-holder') {
+  if (
+    spec?.type === 'token-buy' ||
+    spec?.type === 'token-holder' ||
+    spec?.type === 'token-stake'
+  ) {
     return spec.token;
   }
   if (spec?.type === 'cow-swap') return spec.buys ?? null;
@@ -1164,9 +1218,14 @@ export const isOffchain = (specs: VerifierSpec[]) =>
       s.type === 'telegram-member',
   );
 
-// Checks that only read what the wallet holds right now, with no action of
+// Checks that only read what the wallet holds or has staked right now, with no action of
 // the user's behind them.
-const HOLDING_TYPES = new Set(['nft-holder', 'token-holder', 'referrer']);
+const HOLDING_TYPES = new Set([
+  'nft-holder',
+  'token-holder',
+  'token-stake',
+  'referrer',
+]);
 
 // Quests done by an onchain action of the user's own: a swap, buy, supply,
 // bridge, futures trade or contract call. Not holding checks, nor anything

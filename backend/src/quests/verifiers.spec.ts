@@ -1,3 +1,4 @@
+import { isAddress, parseUnits } from 'viem';
 import type { Address } from 'viem';
 import type { ExplorerTokenTransfer, ExplorerTx } from './explorer.client';
 import type { CowOrder } from './cow.client';
@@ -21,6 +22,7 @@ import {
   withMinUsd,
   USD_PRICE_UNIT,
   VERIFIERS,
+  type TokenBuySpec,
   type VerifierSpec,
 } from './verifiers';
 
@@ -718,5 +720,59 @@ describe('tokenOf', () => {
     expect(tokenOf('x-follow-inkquests')).toBeNull();
     expect(tokenOf(null)).toBeNull();
     expect(tokenOf('no-such-verifier')).toBeNull();
+  });
+});
+
+describe('VERIFIERS', () => {
+  // viem refuses an address with a wrong checksum, so its claims would fail.
+  it('has only valid addresses', () => {
+    const addresses =
+      JSON.stringify(VERIFIERS).match(/0x[0-9a-fA-F]{40}(?=")/g) ?? [];
+    expect(addresses.length).toBeGreaterThan(0);
+    expect(addresses.filter((address) => !isAddress(address))).toEqual([]);
+  });
+});
+
+describe('buying an amount of tokens', () => {
+  const buy = (tokens: string, from = `0x${'1'.repeat(40)}`) =>
+    findTokenBuy(
+      VERIFIERS['buy-sentry-100'][0] as TokenBuySpec,
+      [
+        {
+          hash: '0xbuy',
+          from,
+          to: `0x${'2'.repeat(40)}`,
+          contractAddress: '0x33Fff28D963ecD1aF7BFcfFD271B688a137D46B8',
+          value: parseUnits(tokens, 18).toString(),
+          tokenDecimal: '18',
+          timeStamp: '1798547848',
+        },
+      ],
+      // Neither the price nor what was paid matters.
+      1000,
+      () => Promise.resolve(true),
+      () => Promise.resolve(1000),
+    );
+
+  it('counts the tokens, a little slippage allowed', async () => {
+    expect(await buy('100')).toBe('0xbuy');
+    expect(await buy('96')).toBe('0xbuy');
+    expect(await buy('94')).toBeNull();
+  });
+
+  it("doesn't count unstaking", async () => {
+    const staking = '0x99e618e0e55946ee071f1945f604460ed0e1ea90';
+    expect(await buy('100', staking)).toBeNull();
+  });
+
+  it('has no dollar minimum', () => {
+    expect(minUsdOf(VERIFIERS['buy-sentry-100'])).toBeNull();
+  });
+});
+
+describe('Sentry staking', () => {
+  it('is checked like a holding, not an action of the day', () => {
+    expect(taskTypeOf('stake-sentry-100')).toBe('token-stake');
+    expect(isOnchainAction(VERIFIERS['stake-sentry-100'])).toBe(false);
   });
 });

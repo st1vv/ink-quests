@@ -23,6 +23,13 @@ const NEWS: NewsItem[] = [
     imageUrl: nftUrl,
   },
   {
+    date: "2026-12-30",
+    title: "New quest: Sentry",
+    text: "Buy and stake SENTRY",
+    to: "/quests/sentry",
+    imageUrl: "/campaigns/sentry.webp",
+  },
+  {
     date: "2026-12-29",
     title: "Ink Points page",
     text: "See where to earn Ink Points",

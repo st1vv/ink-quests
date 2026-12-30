@@ -66,6 +66,7 @@ export type TaskType =
   | "x-follow"
   | "nft-holder"
   | "token-holder"
+  | "token-stake"
   | "daily-quest"
   | "visit"
   | "x-post"

@@ -26,6 +26,11 @@ import {
 import { PriceService } from './price.service';
 import { RelayClient } from './relay.client';
 import {
+  MAX_POSITIONS_CHECKED,
+  stakedAmount,
+  tokenStakeAbi,
+} from './token-stake';
+import {
   findMatchingTx,
   findCowSwap,
   findTokenBuy,
@@ -38,6 +43,7 @@ import {
   type CowSwapSpec,
   type TokenBuySpec,
   type TokenHolderSpec,
+  type TokenStakeSpec,
   type VerifierSpec,
 } from './verifiers';
 
@@ -60,8 +66,8 @@ export type Verification =
   // Done; txHash is the matching transaction, null for holding checks.
   | { done: true; txHash: Hex | null }
   // Not done: no matching transaction, no NFT held, no bridge, not enough
-  // futures volume on Nado, no token bought, too few tokens held, or not
-  // the partner referrer we expect.
+  // futures volume on Nado, no token bought, too few tokens held
+  // or staked, or not the partner referrer we expect.
   | {
       done: false;
       missing:
@@ -71,6 +77,7 @@ export type Verification =
         | 'futures'
         | 'token'
         | 'balance'
+        | 'stake'
         | 'order'
         | 'referrer';
     };
@@ -112,6 +119,15 @@ export class VerificationService {
     );
     for (const spec of balances) {
       if (await this.holdsTokens(spec, user)) {
+        return { done: true, txHash: null };
+      }
+    }
+
+    const stakes = specs.filter(
+      (s): s is TokenStakeSpec => s.type === 'token-stake',
+    );
+    for (const spec of stakes) {
+      if (await this.hasStakedTokens(spec, user)) {
         return { done: true, txHash: null };
       }
     }
@@ -174,11 +190,13 @@ export class VerificationService {
             ? 'token'
             : balances.length
               ? 'balance'
-              : cow.length
-                ? 'order'
-                : referrers.length
-                  ? 'referrer'
-                  : 'nft';
+              : stakes.length
+                ? 'stake'
+                : cow.length
+                  ? 'order'
+                  : referrers.length
+                    ? 'referrer'
+                    : 'nft';
       return { done: false, missing };
     }
 
@@ -346,6 +364,38 @@ export class VerificationService {
     const usdPrice = await this.explorer.tokenUsdPrice(spec.token);
     const held = Number(formatUnits(balance, spec.decimals));
     return held * usdPrice >= spec.minUsd * PRICE_TOLERANCE;
+  }
+
+  // Read straight from the chain, like holds().
+  private async hasStakedTokens(spec: TokenStakeSpec, user: Address) {
+    const staking = { address: spec.staking, abi: tokenStakeAbi } as const;
+    const count = await this.client.readContract({
+      ...staking,
+      functionName: 'userPositionCount',
+      args: [user],
+    });
+    if (count === 0n) return false;
+
+    // They're listed oldest first; take the newest.
+    const limit = BigInt(MAX_POSITIONS_CHECKED);
+    const ids = await this.client.readContract({
+      ...staking,
+      functionName: 'userPositions',
+      args: [user, count > limit ? count - limit : 0n, limit],
+    });
+    const positions = await Promise.all(
+      ids.map((id) =>
+        this.client.readContract({
+          ...staking,
+          functionName: 'positions',
+          args: [id],
+        }),
+      ),
+    );
+    return (
+      stakedAmount(positions, user, spec.minDays) >=
+      parseUnits(String(spec.minAmount), spec.decimals)
+    );
   }
 
   // Whether `user` has an NFT of `collection` staked in `staking` right
