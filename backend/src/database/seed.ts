@@ -2043,9 +2043,8 @@ const QUESTS: SeedQuest[] = [
     kind: 'partner',
     partner: 'sentry',
     title: 'Stake 100 SENTRY for 30 days',
-    description:
-      "Stake at least 100 SENTRY with a 30-day lock or longer. You can verify right after staking, but the tokens can't be withdrawn until the lock ends.",
-    actionUrl: 'https://www.sentry.trading/stake',
+    description: `Stake at least 100 SENTRY with a 30-day lock or longer. You can verify right after staking, but the tokens can't be withdrawn until the lock ends. ${REFERRAL_NOTE}`,
+    actionUrl: 'https://www.sentry.trading/stake?ref=INKQUESTS',
     points: 0,
     sortOrder: 3,
     verifier: 'stake-sentry-100',
